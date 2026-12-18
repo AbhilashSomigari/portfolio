@@ -1,20 +1,18 @@
-import { Hero } from '@/components/sections/Hero'
-import { Work } from '@/components/sections/Work'
-import { About } from '@/components/sections/About'
-import { Experience } from '@/components/sections/Experience'
-import { Research } from '@/components/sections/Research'
-import { Skills } from '@/components/sections/Skills'
-import { Contact } from '@/components/sections/Contact'
+import { Hero } from '@/components/home/Hero'
+import { Work } from '@/components/home/Work'
+import { Experience } from '@/components/home/Experience'
+import { About, Contact, MoreProjects, Research, Skills } from '@/components/home/Sections'
 
 export default function HomePage() {
   return (
     <>
       <Hero />
       <Work />
-      <About />
       <Experience />
       <Research />
+      <MoreProjects />
       <Skills />
+      <About />
       <Contact />
     </>
   )

@@ -20,6 +20,14 @@ export const goesCloudForecasting: CaseStudy = {
   tags: ['AI/ML', 'Research'],
   stack: ['Python', 'PyTorch', 'NumPy', 'xarray / netCDF', 'pytest', 'GitHub Actions'],
   links: [{ label: 'Source on GitHub', href: `https://github.com/AbhilashSomigari/${REPO}` }],
+  summary: {
+    problem:
+      'At a 5-minute horizon clouds barely move, so “the next frame equals the last one” is a strong baseline that a plausible-looking model can still lose to.',
+    built:
+      'A GOES-16 pipeline that turns raw netCDF into (6 past frames → next frame) pairs, then trains a CNN and a ConvLSTM against persistence under identical conditions.',
+    result:
+      'The residual CNN cut test MAE by 35.0% (to about 0.61 K), both residual models beat persistence on all 129 test sequences, and whole-frame models lost.',
+  },
   metrics: [
     {
       value: '−35.0%',

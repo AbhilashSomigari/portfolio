@@ -1,23 +1,11 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
-import { Geist, Geist_Mono, Newsreader } from 'next/font/google'
 import { links } from '@/content/links'
 import { profile } from '@/content/profile'
 import { SITE_URL } from '@/lib/site'
 import { THEME_COLORS, THEME_INIT_SCRIPT } from '@/lib/theme'
+import { interTight } from '@/lib/fonts'
 import './globals.css'
-
-const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' })
-// Mono stays preloaded: swapping it in late re-wraps labels (measured CLS 0.2).
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' })
-// Display type only uses 400; static cuts are less than half the variable file.
-const newsreader = Newsreader({
-  subsets: ['latin'],
-  variable: '--font-newsreader',
-  weight: '400',
-  style: ['normal', 'italic'],
-  display: 'swap',
-})
 
 const title = `${links.name} · AI/ML Engineer`
 const description =
@@ -101,7 +89,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${geist.variable} ${geistMono.variable} ${newsreader.variable}`}
+      className={interTight.variable}
     >
       <head>
         {/* Sets data-theme before first paint (stored choice, else OS). */}

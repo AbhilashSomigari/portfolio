@@ -15,6 +15,7 @@ export const experience: ExperienceEntry[] = [
     ],
     tech: ['PyTorch', 'YOLOv5', 'SAM3', 'Grad-CAM / EigenCAM', 'Flask', 'React'],
     caseStudy: 'explainable-detection',
+    impact: { value: '70%', label: 'less manual heatmap inspection' },
   },
   {
     role: 'Teaching Assistant, Data-Driven WV',
@@ -28,6 +29,7 @@ export const experience: ExperienceEntry[] = [
     ],
     tech: ['Python', 'PyTorch', 'GOES-16 Data', 'ConvLSTM'],
     caseStudy: 'goes-cloud-forecasting',
+    impact: { value: '35%', label: 'higher student submission success' },
   },
   {
     role: 'Software Developer Intern',
@@ -40,6 +42,7 @@ export const experience: ExperienceEntry[] = [
       'Built Flask REST APIs and internal tools with Pandas and NumPy, making data access and prototyping 25% faster.',
     ],
     tech: ['Python', 'Flask', 'REST APIs', 'Pandas', 'NumPy'],
+    impact: { value: '30%', label: 'less manual data handling' },
   },
   {
     role: 'Mentor',
@@ -51,5 +54,6 @@ export const experience: ExperienceEntry[] = [
       'Mentored 80+ students in data structures and algorithms through lectures, live coding, and doubt-solving sessions.',
     ],
     tech: ['Data Structures & Algorithms'],
+    impact: { value: '80+', label: 'students mentored in DSA' },
   },
 ]

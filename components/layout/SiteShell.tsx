@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { caseStudies } from '@/content/case-studies'
-import { SiteHeader } from '@/components/layout/SiteHeader'
+import { SiteNav } from '@/components/layout/SiteNav'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { CommandPalette } from '@/components/layout/CommandPalette'
 
@@ -10,11 +10,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <>
       <a
         href="#main"
-        className="sr-only z-[60] rounded-full bg-text px-4 py-2 text-sm text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-[60] rounded-full bg-fg px-4 py-2 text-sm text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
-      <SiteHeader />
+      <SiteNav />
       <main id="main" tabIndex={-1} className="outline-none">
         {children}
       </main>

@@ -33,6 +33,15 @@ export const rootline: CaseStudy = {
     'Terraform',
   ],
   links: [{ label: 'Source on GitHub', href: 'https://github.com/AbhilashSomigari/rootline' }],
+  summary: {
+    problem:
+      'Incident triage means correlating logs, metrics, traces and deploys under pressure, and an LLM that helps can name causes the evidence doesn’t support, or turn telemetry into write access.',
+    built:
+      'A LangGraph agent behind a FastAPI service that gathers evidence through five tools, returns a ranked root cause with citations, and can act only through a separate human-approval route.',
+    result:
+      'Top-1 root-cause accuracy rose from 30.0% to 93.3% on hidden faults, with no action executed before approval in any of 90 investigations, at about three cents per incident.',
+  },
+  linkedinPost: 'https://www.linkedin.com/posts/abhilashreddysomigari_aiengineering-agenticai-sre-share-7535515676816367616-fXRu/',
   metrics: [
     {
       value: '93.3%',

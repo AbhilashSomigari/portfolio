@@ -22,6 +22,15 @@ export const evalforge: CaseStudy = {
     { label: 'Source on GitHub', href: 'https://github.com/AbhilashSomigari/evalforge' },
     { label: 'PyPI package', href: PYPI.href },
   ],
+  summary: {
+    problem:
+      'Agents are non-deterministic and act through tools, so a test on the final string can’t show whether a prompt, model or tool-schema change made them worse.',
+    built:
+      'An open-source evaluation harness: YAML suites, 11 grader types that score the whole trajectory, versioned run artifacts, and CI gates that block a merge when quality regresses.',
+    result:
+      'Published on PyPI with 121 tests, and its per-task comparison surfaced a refund-handling gap between two models that their aggregate scores hid.',
+  },
+  linkedinPost: 'https://www.linkedin.com/posts/abhilashreddysomigari_aiengineering-aiagents-llm-ugcPost-7524148624012939264-vf3M/',
   metrics: [
     {
       value: '11',

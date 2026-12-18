@@ -228,14 +228,14 @@ export function CommandPalette({ caseStudies }: { caseStudies: PaletteCaseStudy[
       onClick={(event) => {
         if (event.target === event.currentTarget) close()
       }}
-      className="m-0 mx-auto mt-[12vh] w-[min(36rem,calc(100vw-1.5rem))] overflow-visible bg-transparent p-0 text-text"
+      className="m-0 mx-auto mt-[12vh] w-[min(36rem,calc(100vw-1.5rem))] overflow-visible bg-transparent p-0 text-fg"
     >
       {open ? (
         <div
-          className="palette-in overflow-hidden rounded-2xl border border-border bg-bg-card shadow-[var(--shadow-float)]"
+          className="palette-in overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-float)]"
         >
-          <div className="flex items-center gap-3 border-b hairline px-4">
-            <Search className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />
+          <div className="flex items-center gap-3 border-b border-line px-4">
+            <Search className="size-4 shrink-0 text-fg-3" aria-hidden="true" />
             <input
               ref={inputRef}
               value={query}
@@ -251,18 +251,18 @@ export function CommandPalette({ caseStudies }: { caseStudies: PaletteCaseStudy[
               aria-autocomplete="list"
               aria-label="Search sections, case studies and actions"
               placeholder="Search sections, case studies, actions…"
-              className="h-14 w-full bg-transparent text-[0.95rem] text-text outline-none placeholder:text-text-tertiary"
+              className="h-14 w-full bg-transparent text-[0.95rem] text-fg outline-none placeholder:text-fg-3"
               autoComplete="off"
               spellCheck={false}
             />
-            <kbd className="hidden rounded border border-border px-1.5 py-0.5 font-mono text-[0.65rem] text-text-tertiary sm:block">
+            <kbd className="hidden rounded border border-line px-1.5 py-0.5 text-[0.65rem] text-fg-3 sm:block">
               esc
             </kbd>
           </div>
 
           <ul id={listId} role="listbox" aria-label="Results" className="max-h-[min(60vh,26rem)] overflow-y-auto p-2">
             {results.length === 0 ? (
-              <li role="presentation" className="px-3 py-8 text-center text-sm text-text-tertiary">
+              <li role="presentation" className="px-3 py-8 text-center text-sm text-fg-3">
                 Nothing matches “{query}”.
               </li>
             ) : null}
@@ -273,7 +273,7 @@ export function CommandPalette({ caseStudies }: { caseStudies: PaletteCaseStudy[
               return (
                 <li key={item.id} role="presentation">
                   {showGroup ? (
-                    <div role="presentation" className="eyebrow px-3 pb-1.5 pt-3">
+                    <div role="presentation" className="label px-3 pb-1.5 pt-3">
                       {item.group}
                     </div>
                   ) : null}
@@ -284,22 +284,22 @@ export function CommandPalette({ caseStudies }: { caseStudies: PaletteCaseStudy[
                     onMouseMove={() => setActiveIndex(index)}
                     onClick={() => void item.run()}
                     className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${
-                      selected ? 'bg-bg-elevated text-text' : 'text-text-secondary'
+                      selected ? 'bg-surface-2 text-fg' : 'text-fg-2'
                     }`}
                   >
-                    <span className={selected ? 'text-accent' : 'text-text-tertiary'}>{item.icon}</span>
+                    <span className={selected ? 'text-accent' : 'text-fg-3'}>{item.icon}</span>
                     <span className="flex-1 truncate">{item.label}</span>
                     {item.hint ? (
-                      <span className="hidden truncate font-mono text-[0.7rem] text-text-tertiary sm:block">{item.hint}</span>
+                      <span className="hidden truncate text-[0.7rem] text-fg-3 sm:block">{item.hint}</span>
                     ) : null}
-                    {selected ? <CornerDownLeft className="size-3.5 text-text-tertiary" aria-hidden="true" /> : null}
+                    {selected ? <CornerDownLeft className="size-3.5 text-fg-3" aria-hidden="true" /> : null}
                   </div>
                 </li>
               )
             })}
           </ul>
 
-          <div className="flex items-center justify-between border-t hairline px-4 py-2.5 font-mono text-[0.68rem] text-text-tertiary">
+          <div className="flex items-center justify-between border-t border-line px-4 py-2.5 text-[0.68rem] text-fg-3">
             <span>↑↓ to move · ↵ to select</span>
             <span role="status" aria-live="polite" className="text-accent">
               {status}

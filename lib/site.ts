@@ -17,10 +17,9 @@ export const SITE_URL = normalise(
 /** Home-page sections, in document order. Drives the nav, scroll-spy and ⌘K. */
 export const SECTIONS = [
   { id: 'work', label: 'Work' },
-  { id: 'about', label: 'About' },
   { id: 'experience', label: 'Experience' },
   { id: 'research', label: 'Research' },
-  { id: 'skills', label: 'Skills' },
+  { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ] as const
 

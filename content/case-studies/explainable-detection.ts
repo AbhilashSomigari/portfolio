@@ -18,6 +18,14 @@ export const explainableDetection: CaseStudy = {
   tags: ['AI/ML', 'Research', 'Full Stack'],
   stack: ['Python', 'PyTorch', 'YOLOv5', 'pytorch-grad-cam', 'Captum', 'OpenCV', 'Streamlit', 'Gradio', 'Flask', 'React'],
   links: [{ label: 'Source on GitHub', href: `https://github.com/AbhilashSomigari/${REPO}` }],
+  summary: {
+    problem:
+      'A detector can be confidently right for the wrong reasons, and comparing saliency heatmaps by eye neither scales nor settles which method is faithful.',
+    built:
+      'A pipeline that fine-tunes YOLOv5 on hand-labeled satellite imagery and scores Grad-CAM, EigenCAM and Integrated Gradients heatmaps with a localization-curve AUC.',
+    result:
+      'A number per image and per method instead of eyeballing: 70% less manual heatmap inspection and 50% faster experiment iteration.',
+  },
   metrics: [
     {
       value: '70%',

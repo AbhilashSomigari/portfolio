@@ -29,3 +29,24 @@ export function nextCaseStudy(slug: string): CaseStudy {
   const index = caseStudies.findIndex((study) => study.slug === slug)
   return caseStudies[(index + 1) % caseStudies.length]
 }
+
+/** The case study before `slug`, wrapping around. */
+export function previousCaseStudy(slug: string): CaseStudy {
+  const index = caseStudies.findIndex((study) => study.slug === slug)
+  return caseStudies[(index - 1 + caseStudies.length) % caseStudies.length]
+}
+
+/** Rough reading time of a case study's body text, in minutes. */
+export function readingMinutes(study: CaseStudy): number {
+  const text = [
+    ...study.problem,
+    study.architecture.intro,
+    ...study.decisions.flatMap((d) => [d.title, d.choice, d.why, d.tradeoff]),
+    ...study.challenges.flatMap((c) => [c.title, c.problem, c.fix]),
+    ...study.evaluation.method,
+    ...study.evaluation.caveats,
+    ...study.results,
+    ...study.next,
+  ].join(' ')
+  return Math.max(1, Math.round(text.split(/\s+/).length / 220))
+}

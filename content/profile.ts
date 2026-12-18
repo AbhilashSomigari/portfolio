@@ -1,6 +1,8 @@
 // Hero, about and site-wide copy. Positioning: AI/ML engineer with
 // software-engineering rigor (evaluation, reliability, backend/infra depth).
 // Source for every fact: public/resume.pdf and the linked repositories.
+import type { Stat } from './types.ts'
+import { RESUME, repoFile, repoRoot } from './sources.ts'
 
 export const profile = {
   role: 'AI/ML Engineer',
@@ -28,3 +30,59 @@ export const systemTrace = [
   { label: 'approval', detail: 'human · at-most-once' },
   { label: 'eval gate', detail: 'PASS' },
 ] as const
+
+/** Home-page numbers. Each one names the files it is counted from. */
+export const stats: Stat[] = [
+  {
+    value: '3+',
+    label: 'years building AI and software, since 2023',
+    context: 'From my first role (Smart Interviews, Oct 2023) through research, teaching and an internship to the M.S. in Dec 2026.',
+    sources: [RESUME],
+  },
+  {
+    value: '5',
+    label: 'systems shipped with full case studies',
+    context: 'Rootline, EvalForge, Fast When Certain, explainable detection and GOES-16 forecasting, each with public code and evaluation.',
+    sources: [
+      repoRoot('rootline'),
+      repoRoot('evalforge'),
+      repoRoot('fast-when-certain'),
+      repoRoot('yolov5-satellite-image-detector'),
+      repoRoot('spatiotemporal-cloud-forecasting'),
+    ],
+  },
+  {
+    value: '5',
+    label: 'backend services and APIs, FastAPI and Flask',
+    context: 'FastAPI: Rootline, EvalForge, Citewise. Flask: the XAI detection web app and the REST APIs at SAK Informatics.',
+    sources: [
+      repoFile('rootline', 'README.md', 'Rootline README'),
+      repoFile('evalforge', 'README.md', 'EvalForge README'),
+      repoFile('citewise', 'README.md', 'Citewise README'),
+      RESUME,
+    ],
+  },
+  {
+    value: '256',
+    label: 'automated tests across three systems',
+    context: 'Rootline 47 and EvalForge 121 (résumé), Fast When Certain 88 (README; pytest collects 88).',
+    sources: [RESUME, repoFile('fast-when-certain', 'README.md', 'Fast When Certain README', 'quick-start')],
+  },
+  {
+    value: '1',
+    label: 'open-source package on PyPI',
+    context: 'evalforge-agents, released through hash-pinned builds and OIDC trusted publishing.',
+    sources: [{ label: 'evalforge-agents on PyPI', href: 'https://pypi.org/project/evalforge-agents/' }],
+  },
+]
+
+/** Each home section's eyebrow and the line that says what it shows about me. */
+export const sectionCopy = {
+  work: { eyebrow: 'What I build', tagline: 'AI systems that prove they work before they ship.' },
+  experience: { eyebrow: 'Where I’ve shipped', tagline: 'Research, teaching and industry, each with a number to show for it.' },
+  research: { eyebrow: 'What I investigate', tagline: 'Models that explain themselves, measured honestly.' },
+  projects: { eyebrow: 'Smaller builds', tagline: 'Side projects, built with the same care.' },
+  skills: { eyebrow: 'My toolkit', tagline: 'From the model to production, the stack I reach for.' },
+  about: { eyebrow: 'Who I am', tagline: 'An engineer who trusts measurements over demos.' },
+  contact: { eyebrow: 'Let’s talk', tagline: 'Have a system that needs to be reliable? Let’s build it.' },
+} as const

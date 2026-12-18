@@ -66,3 +66,10 @@ const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric'
 export function formatMonth(iso: string): string {
   return MONTH.format(new Date(iso))
 }
+
+/** Public, non-fork project repositories (tutorial repos left out), for the home-page count. */
+export function projectRepoCount(): number {
+  return data.repos.filter((repo) => !repo.fork && !HIDDEN_REPOS.has(repo.name)).length
+}
+
+export const githubProfileUrl = `https://github.com/${data.user}?tab=repositories`

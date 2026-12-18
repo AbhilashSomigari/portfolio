@@ -42,13 +42,13 @@ export function ConfidenceSpeed() {
   return (
     <MotionScope>
       <figure className="card overflow-hidden rounded-2xl">
-        <div className="border-b hairline px-5 py-3">
-          <p className="font-mono text-[0.7rem] text-text-tertiary">Instrument · confidence-aware speed</p>
+        <div className="border-b border-line px-5 py-3">
+          <p className=" text-[0.7rem] text-fg-3">Instrument · confidence-aware speed</p>
         </div>
         <div className="grid gap-6 p-5 sm:grid-cols-[1fr_minmax(0,20rem)] sm:p-6">
           <div>
-            <label htmlFor={`${id}-ratio`} className="text-sm text-text">
-              Scan inlier ratio <span className="text-text-tertiary">(share of beams that fit the map)</span>
+            <label htmlFor={`${id}-ratio`} className="text-sm text-fg">
+              Scan inlier ratio <span className="text-fg-3">(share of beams that fit the map)</span>
             </label>
             <div className="mt-3 flex items-center gap-4">
               <input
@@ -62,24 +62,24 @@ export function ConfidenceSpeed() {
                 className="range w-full"
                 aria-valuetext={`${Math.round(ratio * 100)} percent of beams fit the map`}
               />
-              <output htmlFor={`${id}-ratio`} className="w-12 text-right font-mono text-sm tabular-nums text-text">
+              <output htmlFor={`${id}-ratio`} className="w-12 text-right text-sm tabular-nums text-fg">
                 {ratio.toFixed(2)}
               </output>
             </div>
 
             <dl className="mt-6 grid grid-cols-2 gap-4">
-              <div className="border-t hairline pt-3">
-                <dt className="eyebrow">Confidence</dt>
-                <dd className="font-display mt-1 text-3xl tabular-nums text-text">{confidence.toFixed(2)}</dd>
+              <div className="border-t border-line pt-3">
+                <dt className="label">Confidence</dt>
+                <dd className=" mt-1 text-3xl tabular-nums text-fg">{confidence.toFixed(2)}</dd>
               </div>
-              <div className="border-t hairline pt-3">
-                <dt className="eyebrow">Target speed</dt>
-                <dd className="font-display mt-1 text-3xl tabular-nums text-text" aria-live="polite">
-                  {speed.toFixed(2)} <span className="text-base text-text-secondary">m/s</span>
+              <div className="border-t border-line pt-3">
+                <dt className="label">Target speed</dt>
+                <dd className=" mt-1 text-3xl tabular-nums text-fg" aria-live="polite">
+                  {speed.toFixed(2)} <span className="text-base text-fg-2">m/s</span>
                 </dd>
               </div>
             </dl>
-            <p className="mt-5 font-mono text-[0.72rem] leading-relaxed text-text-tertiary">
+            <p className="mt-5 text-[0.72rem] leading-relaxed text-fg-3">
               v = v<sub>min</sub> + c · (v<sub>profile</sub> − v<sub>min</sub>), v<sub>min</sub> = 0.8 m/s
               <br />c maps the ratio linearly between 0.35 and 0.55 (car thresholds)
               <br />recorded car laps (demo bags): median ratio 0.73
@@ -89,8 +89,8 @@ export function ConfidenceSpeed() {
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Speed rises from 0.8 to 2.04 metres per second as the inlier ratio goes from 0.35 to 0.55. Current: ${speed.toFixed(2)} metres per second.`}>
             {[0.8, 1.4, 2.04].map((v) => (
               <g key={v}>
-                <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="stroke-border" strokeDasharray="2 4" />
-                <text x={PAD.left - 6} y={y(v) + 3} textAnchor="end" className="fill-text-tertiary font-mono text-[9px]">
+                <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="stroke-line" strokeDasharray="2 4" />
+                <text x={PAD.left - 6} y={y(v) + 3} textAnchor="end" className="fill-fg-3 text-[9px]">
                   {v.toFixed(1)}
                 </text>
               </g>
@@ -102,27 +102,27 @@ export function ConfidenceSpeed() {
               height={H - PAD.top - PAD.bottom}
               className="fill-accent-soft"
             />
-            <line x1={x(CAR_MEDIAN)} x2={x(CAR_MEDIAN)} y1={PAD.top} y2={H - PAD.bottom} className="stroke-text-tertiary" strokeDasharray="3 3" />
-            <text x={x(CAR_MEDIAN) + 4} y={PAD.top + 30} className="fill-text-tertiary font-mono text-[8.5px]">
+            <line x1={x(CAR_MEDIAN)} x2={x(CAR_MEDIAN)} y1={PAD.top} y2={H - PAD.bottom} className="stroke-fg-3" strokeDasharray="3 3" />
+            <text x={x(CAR_MEDIAN) + 4} y={PAD.top + 30} className="fill-fg-3 text-[8.5px]">
               car median
             </text>
-            <polyline points={curve} fill="none" className="stroke-text-secondary" strokeWidth={1.5} />
+            <polyline points={curve} fill="none" className="stroke-fg-2" strokeWidth={1.5} />
             <m.circle
               r={5}
-              className="fill-accent stroke-bg-card"
+              className="fill-accent stroke-surface"
               strokeWidth={2}
               initial={false}
               animate={{ cx: x(ratio), cy: y(speed) }}
               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
             />
             {[0, 0.35, 0.55, 1].map((r) => (
-              <text key={r} x={x(r)} y={H - 8} textAnchor="middle" className="fill-text-tertiary font-mono text-[9px]">
+              <text key={r} x={x(r)} y={H - 8} textAnchor="middle" className="fill-fg-3 text-[9px]">
                 {r}
               </text>
             ))}
           </svg>
         </div>
-        <figcaption className="border-t hairline px-5 py-3 text-xs leading-relaxed text-text-tertiary">
+        <figcaption className="border-t border-line px-5 py-3 text-xs leading-relaxed text-fg-3">
           Real constants from the repository; the 2.04 m/s straight-line speed is the simulator’s at speed_scale 0.85.
           Smoothing and the 0.5/s rise limit on confidence are left out.
         </figcaption>

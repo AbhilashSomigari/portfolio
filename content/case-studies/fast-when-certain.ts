@@ -29,6 +29,15 @@ export const fastWhenCertain: CaseStudy = {
     { label: 'Video · demo 1 on the car', href: VIDEO_1 },
     { label: 'Video · demo 2 on the car', href: VIDEO_2 },
   ],
+  summary: {
+    problem:
+      'A particle filter’s pose estimate isn’t equally good everywhere on the track, and driving at full speed where it’s shaky takes the car off the line.',
+    built:
+      'A filter that reports its own confidence between 0 and 1, and a layered controller that scales the racing line’s speed by it: slow when unsure, full speed when certain.',
+    result:
+      '10 of 10 laps without contact on the real car in two course demos; in simulation it reached 2.04 m/s and passed a slower car with zero contacts.',
+  },
+  linkedinPost: 'https://www.linkedin.com/posts/abhilashreddysomigari_robotics-ros2-f1tenth-ugcPost-7538276299799261184-b7X2/',
   metrics: [
     {
       value: '10 / 10',

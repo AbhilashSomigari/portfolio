@@ -1,7 +1,7 @@
 export type Theme = 'light' | 'dark'
 
 const THEME_STORAGE_KEY = 'theme'
-export const THEME_COLORS: Record<Theme, string> = { dark: '#0a0a0b', light: '#f6f4ee' }
+export const THEME_COLORS: Record<Theme, string> = { dark: '#0a0a0a', light: '#fafafa' }
 
 /**
  * Runs inline in <head> before first paint: stored choice, else OS

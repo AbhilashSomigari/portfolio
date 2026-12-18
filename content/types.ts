@@ -27,6 +27,15 @@ export interface Metric {
   source: Source
 }
 
+/** A headline number on the home page; may draw on several files. */
+export interface Stat {
+  value: string
+  label: string
+  /** How the number is made up, shown with its sources. */
+  context: string
+  sources: Source[]
+}
+
 export interface LinkItem {
   label: string
   href: string
@@ -47,6 +56,8 @@ export interface ExperienceEntry {
   tech: string[]
   /** Case-study slug this role's work is written up in. */
   caseStudy?: string
+  /** The role's headline result, taken from one of its bullets. */
+  impact?: { value: string; label: string }
 }
 
 /** Compact project card (projects without a full case study). */
@@ -133,6 +144,10 @@ export interface CaseStudy {
   links: LinkItem[]
   /** Exactly three headline numbers, shown at the top and on cards. */
   metrics: [Metric, Metric, Metric]
+  /** The 30-second read: one sentence each, condensed from the sections below. */
+  summary: { problem: string; built: string; result: string }
+  /** Public LinkedIn post about the project (no tracking query). */
+  linkedinPost?: string
   problem: string[]
   architecture: { intro: string; diagram: Diagram }
   decisions: Decision[]
