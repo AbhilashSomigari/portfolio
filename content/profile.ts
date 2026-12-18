@@ -12,7 +12,7 @@ export const profile = {
   location: 'Morgantown, WV',
   availability: 'Open to AI/ML and software engineering roles',
   about: [
-    'I’m a Computer Science master’s student at West Virginia University (GPA 3.87), finishing in December 2026. My work sits where machine learning meets software engineering: LangGraph agents that investigate incidents, an evaluation harness published on PyPI, uncertainty-aware control on a real race car, and research on whether a detector’s explanations are faithful.',
+    'I’m a Computer Science master’s student at West Virginia University (GPA 3.70), finishing in December 2026. My work sits where machine learning meets software engineering: LangGraph agents that investigate incidents, an evaluation harness published on PyPI, uncertainty-aware control on a real race car, and research on whether a detector’s explanations are faithful.',
     'Across all of it, the habit I bring is measurement. I compare against a baseline, report the range rather than the best run, fix the eval harness before trusting a number, and write down the caveats.',
   ],
 } as const

@@ -12,6 +12,8 @@ export const skills: SkillGroup[] = [
       'MCP',
       'OpenAI & Anthropic APIs',
       'Ollama',
+      'Embeddings',
+      'Prompt engineering',
       'LLM Evaluation',
     ],
   },
@@ -30,11 +32,11 @@ export const skills: SkillGroup[] = [
   },
   {
     category: 'Languages',
-    skills: ['Python', 'TypeScript', 'JavaScript', 'Java', 'C / C++', 'SQL'],
+    skills: ['Python', 'TypeScript', 'JavaScript', 'Java', 'C++', 'SQL'],
   },
   {
     category: 'Backend & Data',
-    skills: ['FastAPI', 'Flask', 'Django', 'REST APIs', 'PostgreSQL', 'pgvector', 'Chroma', 'Pandas'],
+    skills: ['FastAPI', 'Flask', 'REST APIs', 'PostgreSQL', 'pgvector', 'Chroma', 'Pandas'],
   },
   {
     category: 'Robotics',
@@ -45,17 +47,19 @@ export const skills: SkillGroup[] = [
     skills: ['React', 'Next.js', 'Tailwind CSS'],
   },
   {
-    category: 'Cloud & DevOps',
+    category: 'Cloud & Tools',
     skills: [
       'Docker',
       'Kubernetes',
       'Terraform',
-      'AWS (EKS, ECR, RDS)',
+      'AWS',
       'Azure',
       'GCP',
       'GitHub Actions',
       'OpenTelemetry',
       'Linux',
+      'Claude Code',
+      'Cursor',
     ],
   },
 ]

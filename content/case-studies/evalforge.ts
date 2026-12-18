@@ -31,8 +31,8 @@ export const evalforge: CaseStudy = {
       source: README('EvalForge README · Graders', 'graders'),
     },
     {
-      value: '104',
-      label: 'unit and Postgres integration tests',
+      value: '121',
+      label: 'automated tests, including Postgres integration tests',
       context: 'Run in CI, including a job without the Postgres extra to prove the optional import stays lazy.',
       source: RESUME,
     },
@@ -165,7 +165,7 @@ export const evalforge: CaseStudy = {
   ],
   evaluation: {
     method: [
-      'EvalForge is tested like infrastructure: 104 unit and Postgres integration tests run in CI, alongside lint pinned to a ruff minor version so new default rules can’t break builds silently.',
+      'EvalForge is tested like infrastructure: 121 tests, including Postgres integration tests, run in CI, alongside lint pinned to a ruff minor version so new default rules can’t break builds silently.',
       'It was then used on a real comparison: one suite run against GPT-4o and Claude Opus 5.5 agents, 24 trials each, compared task by task with evalforge compare.',
     ],
     tables: [

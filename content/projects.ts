@@ -1,5 +1,8 @@
 import type { Project } from './types.ts'
-import { RESUME } from './sources.ts'
+import { repoFile } from './sources.ts'
+
+const citewiseResults = (section: string, anchor: string) =>
+  repoFile('citewise', 'RESULTS.md', `Citewise RESULTS · ${section}`, anchor)
 
 // Compact project cards: work without a full case study (those live in
 // content/case-studies/). Array order is display order. Live metadata
@@ -24,18 +27,18 @@ export const projects: Project[] = [
         value: '0 / 3',
         label: 'promoted prompts survived paired-bootstrap testing; the null result is published',
         context: 'Gains of +3, +2 and +1 out of 80 were within noise; significance-gated promotion would have rejected all three.',
-        source: RESUME,
+        source: citewiseResults('Reading these numbers', 'reading-these-numbers'),
       },
       {
         value: '960',
         label: 'seeded eval trials on a local 7B model',
-        context: '3 rounds × 4 variants × 80 trials, same seeds per variant.',
-        source: RESUME,
+        context: '3 rounds × (the active prompt + 3 candidates) × 80 trials, same seeds for every variant.',
+        source: citewiseResults('Self-improvement rounds', 'self-improvement-rounds'),
       },
       {
         value: '8 / 9',
         label: 'leads verified at confidence ≥ 0.7, without SMTP probing',
-        source: RESUME,
+        source: citewiseResults('Campaign runs', 'campaign-runs'),
       },
     ],
     highlights: [

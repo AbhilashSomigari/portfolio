@@ -7,8 +7,8 @@ export const education: EducationEntry[] = [
     institution: 'West Virginia University',
     location: 'Morgantown, WV',
     start: 'Jan 2025',
-    end: 'Dec 2026 (Expected)',
-    gpa: '3.87 / 4.00',
+    end: 'Dec 2026',
+    gpa: '3.70 / 4.00',
     coursework: ['Agentic AI', 'Deep Learning', 'Pattern Recognition', 'Big Data'],
   },
   {
@@ -30,5 +30,9 @@ export const certifications: Certification[] = [
     name: 'RAG and Agentic AI Professional Certificate',
     issuer: 'IBM',
     date: 'Sep 2025',
+  },
+  {
+    name: 'Certified Smart Coder',
+    issuer: 'Smart Interviews',
   },
 ]
