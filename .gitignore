@@ -2,8 +2,20 @@
 node_modules
 
 # Build output
-dist
-dist-ssr
+.next
+out
+next-env.d.ts
+redirect-site
+
+# Test output
+playwright-report
+test-results
+.lighthouseci
+
+# Env
+.env*
+!.env.example
+.vercel
 
 # Editor
 .vscode/*

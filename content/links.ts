@@ -1,0 +1,15 @@
+export const links = {
+  name: 'Abhilash Reddy Somigari',
+  shortName: 'Abhilash Somigari',
+  initials: 'AS',
+  github: 'https://github.com/AbhilashSomigari',
+  githubHandle: 'AbhilashSomigari',
+  linkedin: 'https://www.linkedin.com/in/abhilashreddysomigari',
+  linkedinHandle: 'abhilashreddysomigari',
+  email: 'abhilashreddysomigari@gmail.com',
+  // public/resume.pdf, with a content hash (set in next.config.ts) appended
+  // so a replaced PDF is never served from a stale browser or CDN cache.
+  resume: `/resume.pdf?v=${process.env.NEXT_PUBLIC_RESUME_VERSION ?? 'dev'}`,
+  resumeFileName: 'Abhilash-Reddy-Somigari-Resume.pdf',
+  location: 'Morgantown, WV',
+} as const

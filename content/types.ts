@@ -1,0 +1,180 @@
+// Content model for the whole site. Components only render these shapes;
+// every word of portfolio copy lives under content/.
+
+export type ProjectTag = 'Agentic AI' | 'AI/ML' | 'Backend' | 'Full Stack' | 'Frontend' | 'Research' | 'Robotics'
+
+export const PROJECT_TAGS: ProjectTag[] = [
+  'Agentic AI',
+  'AI/ML',
+  'Research',
+  'Robotics',
+  'Backend',
+  'Full Stack',
+  'Frontend',
+]
+
+/** Where a claim can be checked. Every number on the site points at one. */
+export interface Source {
+  label: string
+  href: string
+}
+
+/** A measured outcome. `context` says how it was measured; `source` proves it. */
+export interface Metric {
+  value: string
+  label: string
+  context?: string
+  source: Source
+}
+
+export interface LinkItem {
+  label: string
+  href: string
+}
+
+export interface FocusArea {
+  title: string
+  summary: string
+}
+
+export interface ExperienceEntry {
+  role: string
+  organization: string
+  location: string
+  start: string
+  end: string
+  bullets: string[]
+  tech: string[]
+  /** Case-study slug this role's work is written up in. */
+  caseStudy?: string
+}
+
+export interface ArchitectureStep {
+  label: string
+  detail?: string
+}
+
+/** Compact project card (projects without a full case study). */
+export interface Project {
+  slug: string
+  /** GitHub repository name; joins this entry to the synced metadata. */
+  repo: string
+  name: string
+  oneLiner: string
+  tags: ProjectTag[]
+  problem: string
+  approach: string
+  highlights: string[]
+  results?: Metric[]
+  stack: string[]
+  /** Overrides the GitHub homepage / Pages URL if set. */
+  demo?: string
+  extraLink?: LinkItem
+}
+
+// ---------------------------------------------------------------------------
+// Case studies
+// ---------------------------------------------------------------------------
+
+/** One column of an architecture diagram; parallel nodes share a stage. */
+export interface DiagramStage {
+  label: string
+  nodes: { label: string; detail: string; kind?: 'gate' | 'store' | 'model' | 'io' }[]
+}
+
+export interface Diagram {
+  caption: string
+  stages: DiagramStage[]
+}
+
+export interface Decision {
+  title: string
+  /** Reference into the repo's decision log, e.g. "D-005". */
+  ref?: string
+  choice: string
+  why: string
+  tradeoff: string
+}
+
+export interface Challenge {
+  title: string
+  problem: string
+  fix: string
+}
+
+export interface ResultsTable {
+  caption: string
+  columns: string[]
+  rows: string[][]
+  /** Row index to emphasise (the headline configuration). */
+  highlight?: number
+  note?: string
+  source: Source
+}
+
+export interface Media {
+  kind: 'image' | 'video-link'
+  src: string
+  alt: string
+  caption: string
+  width?: number
+  height?: number
+  /** For video-link: where the full video is hosted. */
+  href?: string
+}
+
+export interface CaseStudy {
+  slug: string
+  repo: string
+  title: string
+  /** Short category line, e.g. "Agentic AI · Incident response". */
+  kicker: string
+  oneLiner: string
+  /** What kind of work this was: independent, research, coursework. */
+  context: string
+  period: string
+  tags: ProjectTag[]
+  stack: string[]
+  links: LinkItem[]
+  /** Exactly three headline numbers, shown at the top and on cards. */
+  metrics: [Metric, Metric, Metric]
+  problem: string[]
+  architecture: { intro: string; diagram: Diagram }
+  decisions: Decision[]
+  challenges: Challenge[]
+  evaluation: { method: string[]; tables: ResultsTable[]; caveats: string[] }
+  results: string[]
+  next: string[]
+  media?: Media[]
+  /** Optional interactive widget rendered in the architecture section. */
+  instrument?: 'confidence-speed'
+  sources: Source[]
+}
+
+export interface ResearchTheme {
+  title: string
+  description: string
+  tags: string[]
+  caseStudy?: string
+}
+
+export interface SkillGroup {
+  category: string
+  skills: string[]
+}
+
+export interface EducationEntry {
+  degree: string
+  institution: string
+  location: string
+  start: string
+  end: string
+  gpa?: string
+  coursework?: string[]
+}
+
+export interface Certification {
+  name: string
+  issuer: string
+  date?: string
+}

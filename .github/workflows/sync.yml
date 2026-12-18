@@ -1,0 +1,76 @@
+name: Sync GitHub metadata
+
+# Daily: refresh content/generated/github.json (stars, languages, last push,
+# demo URLs). If it changed and the site still verifies, commit it; Vercel
+# deploys that commit. Set the VERCEL_DEPLOY_HOOK secret only if Vercel does
+# not deploy commits pushed by github-actions[bot].
+#
+# Loop safety: commits pushed with GITHUB_TOKEN never start workflow runs,
+# and the sync script ignores this repo's own pushed_at.
+# GitHub disables scheduled workflows after 60 days without repository
+# activity; re-enable this one in the Actions tab if that happens.
+on:
+  schedule:
+    - cron: '23 6 * * *' # daily, 06:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # commit the refreshed snapshot
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Sync GitHub repository metadata
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-github.mjs
+
+      - name: Did the snapshot change?
+        id: diff
+        run: |
+          if git diff --quiet -- content/generated/github.json; then changed=false; else changed=true; fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "Snapshot changed: $changed" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify the site with the new snapshot
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Commit refreshed snapshot
+        # Only after verification, so a bad snapshot never reaches production.
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/generated/github.json
+          git commit -m "chore(data): sync GitHub repository metadata"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Trigger Vercel deploy hook (optional)
+        if: steps.diff.outputs.changed == 'true' && env.HOOK != ''
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$HOOK" > /dev/null

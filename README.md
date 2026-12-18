@@ -1,137 +1,120 @@
-# Abhilash Somigari — Portfolio
+# Abhilash Reddy Somigari — Portfolio
 
-Personal portfolio for Abhilash Somigari, deployed at
-[abhilashsomigari.github.io](https://abhilashsomigari.github.io/).
+Personal portfolio and project case studies. Every number on the site links
+to the file it came from: a repo README, a committed results file, or the
+résumé.
 
-AI engineer building agentic LLM systems, and the evaluation, guardrails,
-and infrastructure that make them trustworthy. Every fact on the site comes
-from the [GitHub profile](https://github.com/AbhilashSomigari), the linked
-repository READMEs, or the résumé in `public/resume.pdf`.
-
-## Tech stack
-
-- **React 18 + TypeScript + Vite**, prerendered to static HTML at build time
-  and hydrated in the browser (no server, no router)
-- **Tailwind CSS v4** with CSS-variable design tokens (`src/index.css`);
-  dark and light themes that follow the OS until the visitor picks one
-- **Lucide React** icons; scroll reveals are plain CSS + IntersectionObserver
-  and respect `prefers-reduced-motion`
-- **Build-time GitHub sync** (`scripts/sync-github.mjs`), with no runtime API
-  calls and no tokens in the browser
+- **Site:** deployed on Vercel (production = `main`). The old
+  `abhilashsomigari.github.io` URL redirects there, keeping the path and `#hash`.
+- **Stack:** Next.js (App Router, fully static), React, TypeScript (strict),
+  Tailwind CSS v4, Motion, Lucide. No backend, no database.
 
 ## Commands
 
 ```bash
 npm install
-npm run dev       # local dev server
-npm run sync      # refresh GitHub metadata (set GITHUB_TOKEN for higher rate limits)
-npm test          # sync-script unit tests (node --test)
-npm run lint      # eslint
-npm run build     # type-check, build, prerender to dist/
-npm run check     # lint + test + build: run before pushing
-npm run preview   # serve dist/ locally
+npm run dev          # local dev server on :3000
+npm run build        # production build; every route is prerendered
+npm start            # serve the production build
+npm run lint         # ESLint
+npm run typecheck    # tsc --noEmit
+npm test             # unit tests: GitHub sync, redirect site, content integrity
+npm run test:e2e     # Playwright (needs `npm run build` first)
+npm run check        # lint + typecheck + unit tests + build
+npm run sync         # refresh the GitHub snapshot (GITHUB_TOKEN=$(gh auth token) avoids rate limits)
 ```
 
-## How GitHub sync works
-
-```
-GitHub REST API ──► scripts/sync-github.mjs ──► src/data/generated/github.json ──► build
-                         (Actions: daily,          (committed snapshot,             (static
-                          on push, or manual)        last known good)                 HTML)
-```
-
-**Automatic (from GitHub):** for every public, non-fork repo, the sync
-fetches the name, URL, description, primary language, topics, stars, forks,
-license, archived state, last push date, homepage, and GitHub Pages URL
-(shown as a "Live demo" link). If a repo has no description, the first
-paragraph of its README is used instead. Renames are tracked by repo ID,
-so curated entries keep working after a rename.
-
-**Manual (curated):** project names, one-liners, problem/approach copy,
-highlights, measured results, architecture steps, tags, and display order
-all live in `src/data/projects.ts`. GitHub metadata never overwrites them.
-A repo is joined to its curated entry by the `repo` field.
-
-**New repositories** appear automatically under *More on GitHub*, with
-their GitHub description. They get a full project card only when you add
-an entry to `projects.ts`. To keep a repo out of that list (coursework,
-tutorials), add its name to `HIDDEN_REPOS` in `src/data/github.ts`.
-
-**Failure handling:** the snapshot is only replaced after a complete, sane
-response. Network errors, rate limits, auth failures, or a suspicious
-drop in repo count exit non-zero and leave the last good snapshot in place.
-The deploy still runs with the committed data. 5xx responses and network
-errors are retried with backoff.
-
-**When it runs** (`.github/workflows/deploy.yml`):
-
-| Trigger | Sync | Deploy |
-| --- | --- | --- |
-| Push to `main` | yes | always |
-| Daily, 06:23 UTC | yes | only if the snapshot changed |
-| Manual: Actions → *Sync & Deploy to GitHub Pages* → **Run workflow** | yes | always |
-
-A changed snapshot is committed back to `main` by `github-actions[bot]`
-after lint, tests, and build pass. GitHub doesn't trigger workflows from
-`GITHUB_TOKEN` pushes, so this can't loop. Because the bot may commit to
-`main`, run `git pull` before pushing local changes.
-
-What sync does **not** do: it doesn't rewrite project descriptions from
-code changes. Metadata (stars, language, last push, archived state, new
-repos) updates on its own. Describing a new feature still means editing
-`projects.ts`.
-
-## Updating content
-
-| File | Contents |
-| --- | --- |
-| `src/data/links.ts` | Name, GitHub, LinkedIn, email, résumé path |
-| `src/data/projects.ts` | Curated projects; first entry is the flagship; array order is display order |
-| `src/data/github.ts` | Snapshot accessors and `HIDDEN_REPOS` |
-| `src/data/experience.ts` | Experience timeline |
-| `src/data/skills.ts` | Skills by category (no proficiency bars) |
-| `src/data/research.ts` | Research themes |
-| `src/data/education.ts` | Degrees and certifications |
-| `src/data/focusAreas.ts` | The four focus cards in About |
-| `src/data/generated/github.json` | **Generated**: don't edit by hand |
-
-## Updating the résumé
-
-1. Replace `public/resume.pdf` with the new file. Keep the exact filename.
-2. Commit and push to `main`.
-
-No code changes are needed. The build hashes the PDF and appends the hash
-to every résumé link (`/resume.pdf?v=…`), so visitors get the new version
-right away instead of a cached copy. The download button saves it as
-`Abhilash-Somigari-Resume.pdf`. If the file is missing, the build fails
-instead of shipping a broken link.
-
-## Deployment
-
-GitHub Pages must be set to deploy from **GitHub Actions** (Settings → Pages
-→ Source), not from a branch. Check with:
-
-```bash
-gh api repos/AbhilashSomigari/AbhilashSomigari.github.io/pages -q .build_type   # → workflow
-```
-
-This is a `<username>.github.io` repo, so the site is served from the domain
-root and `vite.config.ts` uses `base: '/'`. If the site ever moves to a
-project-page repo, set `base` to `/<repo-name>/`.
+Review screenshots at 390 / 768 / 1440 px in both themes:
+`SCREENSHOTS=1 npx playwright test screenshots --project=chromium` (written to `test-results/screens/`).
 
 ## Project structure
 
 ```
-scripts/
-  sync-github.mjs        GitHub metadata sync (no dependencies)
-  sync-github.test.mjs   Unit tests for the sync logic
-  prerender.mjs          Injects server-rendered HTML into dist/index.html
-src/
-  components/            One component per section
-    projects/            Project cards, live repo metadata, links
-    ui/                  Shared primitives (Reveal, Tag, buttons, …)
-  data/                  Typed content + generated GitHub snapshot
-  hooks/                 useActiveSection (scrollspy), useTheme
-  entry-server.tsx       Build-time render entry
-  main.tsx               Client entry (hydrates the prerendered HTML)
+app/                     routes: /, /work, /work/[slug], sitemap, robots, OG images, 404
+components/
+  layout/                header (condensing pill nav), command palette (⌘K), theme toggle, footer
+  sections/              home page sections
+  case-study/            metric cards, architecture diagram, results tables, TOC
+  instruments/           hero system trace, confidence-speed slider
+  work/                  project cards, work index, GitHub repo list
+  ui/ motion/            primitives; Motion is loaded only where something animates
+content/                 ALL site copy and data (edit here, not in components)
+  case-studies/*.ts      one file per case study
+  generated/github.json  written by `npm run sync`; never hand-edit
+lib/                     GitHub snapshot accessors, theme, site URL, hooks
+scripts/                 sync-github.mjs, redirect-site.mjs (+ tests)
+tests/unit/              content integrity tests
+tests/e2e/               Playwright: smoke, interactions, axe accessibility, screenshots
 ```
+
+## Updating content
+
+| What | File |
+| --- | --- |
+| Name, links, email, résumé path | `content/links.ts` |
+| Hero headline, intro, about text | `content/profile.ts` |
+| Case studies | `content/case-studies/<slug>.ts`, registered in `content/case-studies/index.ts` (order = display order) |
+| Smaller projects | `content/projects.ts` |
+| Experience, research, skills, education, focus areas | `content/<name>.ts` |
+| Repos hidden from "Also on GitHub" | `HIDDEN_REPOS` in `lib/github.ts` |
+
+Types live in `content/types.ts`. A case study needs exactly three headline
+metrics, and every metric, results table and source must link to a repo file,
+the PyPI page or the résumé. `tests/unit/content.test.ts` enforces this, plus
+public repos, existing images and valid cross-links, so a missing source fails CI.
+`repoFile(repo, path, label, anchor?)` in `content/sources.ts` builds the links.
+
+**Content rule:** only state what the GitHub repos, their READMEs and results
+files, or `public/resume.pdf` support. Keep caveats next to the numbers they
+qualify (synthetic benchmarks, simulation vs. real car, and so on).
+
+### Adding a case study
+
+1. Copy an existing file in `content/case-studies/`, change `slug` and `repo`, and fill in every section.
+2. Add it to the `caseStudies` array in `content/case-studies/index.ts`.
+3. Put any images in `public/work/<slug>/` and reference them as `/work/<slug>/file.png`.
+4. Run `npm test && npm run build`. The page, its OG image, the sitemap entry and the ⌘K entry are generated.
+
+## Updating the résumé
+
+Replace `public/resume.pdf`. The build hashes it (`next.config.ts`), and every
+résumé link points to `/resume.pdf?v=<hash>`, so browsers fetch the new file.
+`/resume` redirects to the current version.
+
+## How GitHub sync works
+
+```
+GitHub REST API ──► scripts/sync-github.mjs ──► content/generated/github.json ──► next build
+                      (daily Action or manual)     (committed, last known good)      (static HTML)
+```
+
+- **Automatic:** for every public, non-fork repo, the sync collects description, language, topics,
+  stars, license, archived state, last push, homepage and Pages URL. Renames are tracked
+  by repo ID. New repos appear under "Also on GitHub" with no code change.
+- **Curated:** names, copy, metrics and order come from `content/`. Sync never overwrites them.
+- **Failure handling:** the snapshot is only replaced after a complete, sane response.
+  Errors leave the last good snapshot in place.
+- **When:** `.github/workflows/sync.yml` runs daily (06:23 UTC) or manually. If the snapshot
+  changed and lint, types, tests and build pass, `github-actions[bot]` commits it to `main`,
+  and Vercel deploys that commit. Run `git pull` before pushing local work.
+
+## Deployment
+
+| Workflow | Trigger | Does |
+| --- | --- | --- |
+| Vercel (GitHub app) | every push / PR | production from `main`, preview deploys for branches and PRs |
+| `ci.yml` | push to `main`/`next`, PRs | lint, typecheck, unit tests, build, Playwright (Chromium, WebKit, mobile) with axe |
+| `sync.yml` | daily, manual | GitHub metadata refresh (above) |
+| `pages-redirect.yml` | changes to the redirect script, manual | publishes the redirect site to GitHub Pages |
+
+One-time setup:
+
+1. **Vercel:** import the repository (framework is detected as Next.js; no
+   settings needed). Set `NEXT_PUBLIC_SITE_URL` to the production URL (see
+   `.env.example`). If unset, `VERCEL_PROJECT_PRODUCTION_URL` is used.
+2. **GitHub repository variable `SITE_URL`:** the same URL. The Pages
+   redirect refuses to build without it.
+3. **Optional secret `VERCEL_DEPLOY_HOOK`:** only if Vercel does not deploy the
+   bot's snapshot commits.
+4. GitHub Pages must stay on Actions deployment:
+   `gh api repos/AbhilashSomigari/AbhilashSomigari.github.io/pages -q .build_type` must print `workflow`.

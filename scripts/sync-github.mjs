@@ -2,7 +2,7 @@
 // Build-time GitHub metadata sync.
 //
 // Fetches public repository metadata for GITHUB_USER and writes a
-// deterministic snapshot to src/data/generated/github.json, which the site
+// deterministic snapshot to content/generated/github.json, which the site
 // imports at build time. Nothing here runs in the browser, so no token is
 // ever shipped to visitors.
 //
@@ -19,13 +19,14 @@
 //   GITHUB_TOKEN (optional) raises the API rate limit from 60 to 5000/hr.
 //   --check fetches and reports differences without writing.
 
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
+import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-export const SNAPSHOT_PATH = resolve(ROOT, 'src/data/generated/github.json')
-const CURATED_PATH = resolve(ROOT, 'src/data/projects.ts')
+export const SNAPSHOT_PATH = resolve(ROOT, 'content/generated/github.json')
+// Files whose `repo: '<name>'` entries must exist as public repos.
+const CURATED_DIRS = [resolve(ROOT, 'content'), resolve(ROOT, 'content/case-studies')]
 
 const USER = process.env.GITHUB_USER ?? 'AbhilashSomigari'
 const API = 'https://api.github.com'
@@ -196,18 +197,32 @@ async function readPrevious() {
   }
 }
 
-async function warnOnMissingCurated(snapshot) {
-  let source
-  try {
-    source = await readFile(CURATED_PATH, 'utf8')
-  } catch {
-    return
+async function curatedSources() {
+  const files = []
+  for (const dir of CURATED_DIRS) {
+    let entries = []
+    try {
+      entries = await readdir(dir)
+    } catch {
+      continue
+    }
+    for (const name of entries.filter((n) => n.endsWith('.ts'))) {
+      const path = resolve(dir, name)
+      files.push({ path, source: await readFile(path, 'utf8') })
+    }
   }
+  return files
+}
+
+async function warnOnMissingCurated(snapshot) {
   const names = new Set(snapshot.repos.map((r) => r.name))
-  for (const [, repo] of source.matchAll(/\brepo:\s*'([^']+)'/g)) {
-    if (!names.has(repo) && !snapshot.aliases[repo]) {
-      const msg = `curated project references repo "${repo}", which is not public on GitHub (deleted, private, or renamed before tracking began)`
-      console.warn(process.env.GITHUB_ACTIONS ? `::warning file=src/data/projects.ts::${msg}` : `warning: ${msg}`)
+  for (const { path, source } of await curatedSources()) {
+    const file = relative(ROOT, path)
+    for (const [, repo] of source.matchAll(/\brepo:\s*'([^']+)'/g)) {
+      if (!names.has(repo) && !snapshot.aliases[repo]) {
+        const msg = `curated project references repo "${repo}", which is not public on GitHub (deleted, private, or renamed before tracking began)`
+        console.warn(process.env.GITHUB_ACTIONS ? `::warning file=${file}::${msg}` : `warning: ${msg}`)
+      }
     }
   }
 }

@@ -1,0 +1,23 @@
+import { test } from '@playwright/test'
+
+// Full-page screenshots for human review (not pixel assertions). Run with:
+//   SCREENSHOTS=1 npx playwright test screenshots --project=chromium
+const WIDTHS = [390, 768, 1440]
+const PAGES = ['/', '/work', '/work/rootline', '/work/fast-when-certain']
+
+test.skip(!process.env.SCREENSHOTS, 'set SCREENSHOTS=1 to capture review screenshots')
+
+for (const theme of ['dark', 'light'] as const) {
+  for (const width of WIDTHS) {
+    for (const path of PAGES) {
+      test(`${theme} ${width}px ${path}`, async ({ browser }) => {
+        const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: 'reduce' })
+        const page = await context.newPage()
+        await page.goto(path, { waitUntil: 'networkidle' })
+        const name = path === '/' ? 'home' : path.slice(1).replaceAll('/', '-')
+        await page.screenshot({ path: `test-results/screens/${theme}-${width}-${name}.png`, fullPage: true })
+        await context.close()
+      })
+    }
+  }
+}

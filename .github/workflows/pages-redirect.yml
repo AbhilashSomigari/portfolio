@@ -1,0 +1,61 @@
+name: GitHub Pages redirect
+
+# abhilashsomigari.github.io now only redirects to the Vercel site, keeping
+# the path, query and #hash (see scripts/redirect-site.mjs).
+#
+# Requires the repository variable SITE_URL (Settings → Secrets and variables
+# → Actions → Variables), e.g. https://abhilashsomigari.vercel.app. Without it
+# the build fails and Pages keeps serving its previous deployment.
+# Pages must stay on Actions deployment:
+#   gh api repos/AbhilashSomigari/AbhilashSomigari.github.io/pages -q .build_type   → workflow
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/redirect-site.mjs
+      - .github/workflows/pages-redirect.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test and build the redirect site
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          node --test scripts/redirect-site.test.mjs
+          node scripts/redirect-site.mjs
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: redirect-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
