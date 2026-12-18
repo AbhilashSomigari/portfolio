@@ -7,6 +7,7 @@ import { caseStudies } from '../../content/case-studies/index.ts'
 import { projects } from '../../content/projects.ts'
 import { researchThemes } from '../../content/research.ts'
 import { experience } from '../../content/experience.ts'
+import { stats } from '../../content/profile.ts'
 import type { Source } from '../../content/types.ts'
 
 const root = new URL('../../', import.meta.url)
@@ -95,4 +96,45 @@ test('cross-links from research and experience resolve', () => {
   const slugs = new Set(caseStudies.map((study) => study.slug))
   for (const theme of researchThemes) if (theme.caseStudy) assert.ok(slugs.has(theme.caseStudy), theme.title)
   for (const role of experience) if (role.caseStudy) assert.ok(slugs.has(role.caseStudy), role.role)
+})
+
+test('every home-page number names its sources', () => {
+  assert.ok(stats.length >= 4, 'stats')
+  for (const stat of stats) {
+    assert.ok(stat.value.trim() && stat.label.trim() && stat.context.trim(), `stat ${stat.label}: text`)
+    assert.ok(stat.sources.length > 0, `stat ${stat.label}: sources`)
+    stat.sources.forEach((source, i) => assertSource(source, `stat ${stat.label} source ${i}`))
+  }
+})
+
+test('the test-count stat adds up to its parts', () => {
+  const tests = stats.find((stat) => /automated tests/.test(stat.label))
+  assert.ok(tests, 'test-count stat')
+  const parts = (tests.context.match(/\b\d+\b/g) ?? []).map(Number)
+  // Rootline 47 + EvalForge 121 + Fast When Certain 88.
+  assert.equal(47 + 121 + 88, Number(tests.value))
+  assert.ok(parts.includes(47) && parts.includes(121) && parts.includes(88), 'context lists 47, 121 and 88')
+})
+
+test('every case study has a 30-second summary', () => {
+  for (const study of caseStudies) {
+    for (const key of ['problem', 'built', 'result'] as const) {
+      assert.ok(study.summary[key].trim().length > 40, `${study.slug}: summary.${key}`)
+    }
+  }
+})
+
+test('LinkedIn post links are clean public post URLs', () => {
+  const posts = caseStudies.flatMap((study) => (study.linkedinPost ? [study.linkedinPost] : []))
+  assert.ok(posts.length >= 3)
+  for (const post of posts) {
+    assert.match(post, /^https:\/\/www\.linkedin\.com\/posts\/abhilashreddysomigari_[\w-]+\/$/, post)
+  }
+})
+
+test('experience impacts are numbers stated in the role bullets', () => {
+  for (const role of experience) {
+    if (!role.impact) continue
+    assert.ok(role.bullets.some((bullet) => bullet.includes(role.impact!.value)), `${role.role}: ${role.impact.value} must appear in a bullet`)
+  }
 })

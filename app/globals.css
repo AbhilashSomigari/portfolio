@@ -75,7 +75,6 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6.5rem;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -232,11 +231,11 @@ body {
 .rise {
   transition:
     opacity 0.7s var(--ease-out-expo),
-    transform 0.7s var(--ease-out-expo);
+    transform 0.8s var(--ease-out-expo);
 }
+/* Slide only, never fade: text stays fully legible (and checkable) while armed. */
 [data-fig="armed"] .rise {
-  opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(18px);
 }
 .rail {
   transform-origin: top;

@@ -101,23 +101,34 @@ test.describe('case study', () => {
     await expect(toc.getByRole('link', { name: /Evaluation/ })).toHaveAttribute('aria-current', 'location')
   })
 
-  test('metric disclosure explains the measurement and links the source', async ({ page }) => {
+  test('metric source disclosure links the file it came from', async ({ page }) => {
     await page.goto('/work/rootline')
-    const first = page.getByText('How this was measured').first()
-    await first.click()
+    await page.getByRole('list', { name: 'Headline results' }).getByText('Source').first().click()
     const source = page.getByRole('link', { name: /Rootline README · Results/ }).first()
     await expect(source).toBeVisible()
     await expect(source).toHaveAttribute('href', /github\.com\/AbhilashSomigari\/rootline\/blob\/main\/README\.md#results/)
   })
 
-  test('architecture diagram reveals a component on selection', async ({ page }) => {
+  test('architecture diagram shows a component on selection', async ({ page }) => {
     await page.goto('/work/rootline')
-    const gate = page.getByRole('button', { name: /Human approval/ })
-    await gate.click()
-    await expect(gate).toHaveAttribute('aria-expanded', 'true')
+    await page.waitForLoadState('networkidle')
+    const gate = page.getByRole('button', { name: 'Human approval' })
+    await expect(async () => {
+      await gate.click()
+      await expect(gate).toHaveAttribute('aria-pressed', 'true', { timeout: 1_000 })
+    }).toPass()
     await expect(page.getByText(/atomic compare-and-set, so an approval executes at most once/)).toBeVisible()
-    await page.getByRole('button', { name: 'Show all' }).click()
+    await page.getByRole('button', { name: 'Prometheus metrics' }).click()
     await expect(page.getByText(/Request, error and latency series per service/)).toBeVisible()
+  })
+
+  test('header links the code and the LinkedIn post', async ({ page }) => {
+    await page.goto('/work/evalforge')
+    await expect(page.getByRole('link', { name: /View the code/ })).toHaveAttribute('href', 'https://github.com/AbhilashSomigari/evalforge')
+    await expect(page.getByRole('link', { name: /LinkedIn post/ })).toHaveAttribute(
+      'href',
+      /^https:\/\/www\.linkedin\.com\/posts\/abhilashreddysomigari_[\w-]+\/$/,
+    )
   })
 
   test('confidence instrument recomputes speed from the inlier ratio', async ({ page }) => {
@@ -137,20 +148,52 @@ test.describe('case study', () => {
     await setRatio('0.9', '1.00', /^2\.04/)
   })
 
-  test('work index filters by area', async ({ page }) => {
+  test('work index lists every case study, project and repo', async ({ page }) => {
     await page.goto('/work')
-    const rows = page.locator('main ul').last().locator(':scope > li')
-    const all = await rows.count()
-    await page.getByRole('button', { name: 'Robotics' }).click()
-    await expect(page.getByRole('button', { name: 'Robotics' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(rows).toHaveCount(1)
-    await page.getByRole('button', { name: 'All' }).click()
-    await expect(rows).toHaveCount(all)
+    await expect(page.getByRole('heading', { name: /Case studies/ })).toBeVisible()
+    for (const slug of ['rootline', 'evalforge', 'fast-when-certain', 'goes-cloud-forecasting', 'explainable-detection']) {
+      await expect(page.locator(`main a[href="/work/${slug}"]`).first()).toBeVisible()
+    }
+    await expect(page.getByRole('heading', { name: /Smaller projects/ })).toBeVisible()
+  })
+})
+
+test.describe('home', () => {
+  test('main project tiles link code, LinkedIn posts and case studies', async ({ page }) => {
+    await page.goto('/')
+    const work = page.locator('#work')
+    await expect(work.getByRole('link', { name: /Code for Rootline on GitHub/ })).toHaveAttribute('href', 'https://github.com/AbhilashSomigari/rootline')
+    await expect(work.getByRole('link', { name: /Post about .* on LinkedIn/ })).toHaveCount(3)
+    await expect(work.getByRole('link', { name: /Case study\s*:\s*GOES-16/ })).toHaveAttribute('href', '/work/goes-cloud-forecasting')
+  })
+
+  test('every headline number has a source', async ({ page }) => {
+    await page.goto('/')
+    const stats = page.getByRole('list', { name: 'By the numbers' }).locator(':scope > li')
+    await expect(stats).toHaveCount(6)
+    await stats.first().getByText('Source').click()
+    await expect(stats.first().getByRole('link').first()).toBeVisible()
+  })
+
+  test('footer map is a lazy, titled OpenStreetMap embed', async ({ page }) => {
+    await page.goto('/')
+    const map = page.locator('footer iframe')
+    await expect(map).toHaveAttribute('title', 'Map of Morgantown, West Virginia')
+    await expect(map).toHaveAttribute('loading', 'lazy')
+    await expect(map).toHaveAttribute('src', /^https:\/\/www\.openstreetmap\.org\/export\/embed\.html\?/)
+  })
+
+  test('no page scrolls sideways', async ({ page }) => {
+    for (const route of ['/', '/work', '/work/rootline', '/work/evalforge', '/work/fast-when-certain', '/work/goes-cloud-forecasting', '/work/explainable-detection']) {
+      await page.goto(route)
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      expect(overflow, route).toBeLessThanOrEqual(0)
+    }
   })
 })
 
 test.describe('reduced motion', () => {
-  test('nothing is left hidden and the trace is complete', async ({ page }) => {
+  test('nothing is left hidden and the eval replay is complete', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     await page.evaluate(async () => {
@@ -159,8 +202,9 @@ test.describe('reduced motion', () => {
         await new Promise((resolve) => setTimeout(resolve, 20))
       }
     })
-    await expect(page.locator('.reveal-hidden')).toHaveCount(0)
-    const opacity = await page.locator('.trace-row').last().evaluate((el) => getComputedStyle(el).opacity)
+    await expect(page.locator('[data-fig="armed"]')).toHaveCount(0)
+    await expect(page.locator('#work').getByText('PASS   every gate met')).toBeVisible()
+    const opacity = await page.locator('#experience article').last().evaluate((el) => getComputedStyle(el).opacity)
     expect(Number(opacity)).toBe(1)
   })
 })

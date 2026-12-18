@@ -59,13 +59,9 @@ export function uncuratedRepos(curatedNames: string[]): RepoMeta[] {
     .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt))
 }
 
-const MONTH = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 /** "Oct 2026": coarse on purpose, so the prerendered HTML never disagrees
  *  with the client and the copy doesn't go stale between deploys. */
-export function formatMonth(iso: string): string {
-  return MONTH.format(new Date(iso))
-}
 
 /** Public, non-fork project repositories (tutorial repos left out), for the home-page count. */
 export function projectRepoCount(): number {

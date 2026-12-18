@@ -18,7 +18,7 @@ test('unknown routes render the 404 page', async ({ page }) => {
   const response = await page.goto('/this-page-does-not-exist')
   expect(response?.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('No evidence')
-  await expect(page.getByRole('link', { name: 'All projects' })).toBeVisible()
+  await expect(page.locator('main').getByRole('link', { name: 'All projects' })).toBeVisible()
 })
 
 test('résumé shortcut redirects to the hashed PDF', async ({ request }) => {

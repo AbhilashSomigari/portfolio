@@ -41,13 +41,13 @@ export function ConfidenceSpeed() {
 
   return (
     <MotionScope>
-      <figure className="card overflow-hidden rounded-2xl">
+      <figure className="overflow-hidden rounded-panel border border-line bg-surface">
         <div className="border-b border-line px-5 py-3">
-          <p className=" text-[0.7rem] text-fg-3">Instrument · confidence-aware speed</p>
+          <p className="text-[0.85rem] font-semibold">Try it: confidence-aware speed</p>
         </div>
         <div className="grid gap-6 p-5 sm:grid-cols-[1fr_minmax(0,20rem)] sm:p-6">
           <div>
-            <label htmlFor={`${id}-ratio`} className="text-sm text-fg">
+            <label htmlFor={`${id}-ratio`} className="text-[0.95rem] font-medium text-fg">
               Scan inlier ratio <span className="text-fg-3">(share of beams that fit the map)</span>
             </label>
             <div className="mt-3 flex items-center gap-4">
@@ -70,16 +70,16 @@ export function ConfidenceSpeed() {
             <dl className="mt-6 grid grid-cols-2 gap-4">
               <div className="border-t border-line pt-3">
                 <dt className="label">Confidence</dt>
-                <dd className=" mt-1 text-3xl tabular-nums text-fg">{confidence.toFixed(2)}</dd>
+                <dd className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-fg">{confidence.toFixed(2)}</dd>
               </div>
               <div className="border-t border-line pt-3">
                 <dt className="label">Target speed</dt>
-                <dd className=" mt-1 text-3xl tabular-nums text-fg" aria-live="polite">
+                <dd className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-fg" aria-live="polite">
                   {speed.toFixed(2)} <span className="text-base text-fg-2">m/s</span>
                 </dd>
               </div>
             </dl>
-            <p className="mt-5 text-[0.72rem] leading-relaxed text-fg-3">
+            <p className="mt-5 text-[0.82rem] leading-relaxed text-fg-3">
               v = v<sub>min</sub> + c · (v<sub>profile</sub> − v<sub>min</sub>), v<sub>min</sub> = 0.8 m/s
               <br />c maps the ratio linearly between 0.35 and 0.55 (car thresholds)
               <br />recorded car laps (demo bags): median ratio 0.73
@@ -90,7 +90,7 @@ export function ConfidenceSpeed() {
             {[0.8, 1.4, 2.04].map((v) => (
               <g key={v}>
                 <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="stroke-line" strokeDasharray="2 4" />
-                <text x={PAD.left - 6} y={y(v) + 3} textAnchor="end" className="fill-fg-3 text-[9px]">
+                <text x={PAD.left - 6} y={y(v) + 3} textAnchor="end" className="fill-fg-3 text-[11px]">
                   {v.toFixed(1)}
                 </text>
               </g>
@@ -103,7 +103,7 @@ export function ConfidenceSpeed() {
               className="fill-accent-soft"
             />
             <line x1={x(CAR_MEDIAN)} x2={x(CAR_MEDIAN)} y1={PAD.top} y2={H - PAD.bottom} className="stroke-fg-3" strokeDasharray="3 3" />
-            <text x={x(CAR_MEDIAN) + 4} y={PAD.top + 30} className="fill-fg-3 text-[8.5px]">
+            <text x={x(CAR_MEDIAN) + 4} y={PAD.top + 30} className="fill-fg-3 text-[10.5px]">
               car median
             </text>
             <polyline points={curve} fill="none" className="stroke-fg-2" strokeWidth={1.5} />
@@ -116,13 +116,13 @@ export function ConfidenceSpeed() {
               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
             />
             {[0, 0.35, 0.55, 1].map((r) => (
-              <text key={r} x={x(r)} y={H - 8} textAnchor="middle" className="fill-fg-3 text-[9px]">
+              <text key={r} x={x(r)} y={H - 8} textAnchor="middle" className="fill-fg-3 text-[11px]">
                 {r}
               </text>
             ))}
           </svg>
         </div>
-        <figcaption className="border-t border-line px-5 py-3 text-xs leading-relaxed text-fg-3">
+        <figcaption className="border-t border-line px-5 py-3 text-[0.82rem] leading-relaxed text-fg-3">
           Real constants from the repository; the 2.04 m/s straight-line speed is the simulator’s at speed_scale 0.85.
           Smoothing and the 0.5/s rise limit on confidence are left out.
         </figcaption>

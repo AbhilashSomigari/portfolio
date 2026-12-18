@@ -9,7 +9,13 @@ number on it links to the file it came from: a repository README, a committed
 results file, or the résumé.
 
 **Stack:** Next.js (App Router, statically generated), React, TypeScript,
-Tailwind CSS, Motion, Lucide. No backend. Deployed on Vercel.
+Tailwind CSS, Motion, Lucide. Set in Inter Tight. No backend. Deployed on Vercel.
+
+The project tiles are small live illustrations of each system: Rootline's agent
+graph, an EvalForge CI run replaying the repo's example suite, the Fast When
+Certain particle-filter simulation, and a GOES-16 residual forecast (synthetic
+clouds, real test results). They pause off-screen and are static under reduced
+motion.
 
 ## Development
 
@@ -28,15 +34,17 @@ All copy and data live in `content/`, separate from the components:
 
 | Content | File |
 | --- | --- |
-| Name, links, email | `content/links.ts` |
-| Headline and about | `content/profile.ts` |
+| Name, links, email, coding profiles | `content/links.ts` |
+| Headline, about, home-page numbers, section taglines | `content/profile.ts` |
 | Case studies | `content/case-studies/*.ts` (order set in `index.ts`) |
 | Other projects | `content/projects.ts` |
 | Experience, research, skills, education | `content/*.ts` |
 | Résumé | `public/resume.pdf` (links are versioned automatically) |
 
-Each case-study metric needs a source: a repository file, the PyPI page or the
-résumé. `tests/unit/content.test.ts` fails the build if one is missing.
+Every metric and home-page number needs a source: a repository file, the PyPI
+page or the résumé. Each case study also needs a three-line `summary` (problem,
+what was built, result); a LinkedIn post link is optional.
+`tests/unit/content.test.ts` fails the build if any of this is missing.
 
 Project metadata such as stars, languages, last push and new repositories comes
 from the GitHub API. It is stored in `content/generated/github.json` by

@@ -133,9 +133,6 @@ export const otherRepos = uncuratedRepos([
 
 export { skills, education, certifications, codingProfiles }
 
-/** Home sections in the nav (scroll-spy and ⌘K use the same list). */
-export { SECTIONS as NAV } from '@/lib/site'
-
 /** GOES-16 test MAE in kelvin (persistence, residual CNN, residual ConvLSTM), from RESULTS.md. */
 export const goesMae = getCaseStudy('goes-cloud-forecasting')!
   .evaluation.tables[0].rows.slice(0, 3)

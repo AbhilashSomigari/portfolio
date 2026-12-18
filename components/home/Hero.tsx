@@ -97,8 +97,10 @@ export function Hero() {
           </aside>
         </div>
 
-        <h2 className="sr-only">By the numbers</h2>
-        <ul className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
+        <h2 id="stats-title" className="sr-only">
+          By the numbers
+        </h2>
+        <ul aria-labelledby="stats-title" className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
           {stats.map((stat) => (
             <li key={stat.label} className="flex flex-col bg-surface p-5">
               <CountUp value={stat.value} className="text-[2.4rem] font-semibold leading-none tracking-[-0.04em] tabular-nums" />

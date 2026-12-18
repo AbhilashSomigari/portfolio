@@ -44,10 +44,10 @@ const COLOR: Record<Kind, string> = {
   pass: 'text-good font-medium',
 }
 
-const CHARS_PER_TICK = 3
-const TICK_MS = 22
-const LINE_PAUSE = 8 // ticks after each line
-const END_PAUSE = 170 // ticks before the replay starts again
+const CHARS_PER_TICK = 6
+const TICK_MS = 44
+const LINE_PAUSE = 4 // ticks after each line
+const END_PAUSE = 85 // ticks before the replay starts again
 
 const ticksFor = (line: Line) => Math.ceil(line.text.length / CHARS_PER_TICK) + LINE_PAUSE
 const TOTAL = SCRIPT.reduce((sum, line) => sum + ticksFor(line), 0)

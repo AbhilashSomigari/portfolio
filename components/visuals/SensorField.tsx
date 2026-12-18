@@ -103,6 +103,8 @@ function createSimulation(readout: RefObject<Readout>) {
       })
     })(),
     mode: '',
+    mapKey: '',
+    map: null as HTMLCanvasElement | null,
     colors: { ink: '', line: '', accent: '', warn: '', surface: '', mono: '' },
     lastReadout: 0,
   }
@@ -142,27 +144,40 @@ function createSimulation(readout: RefObject<Readout>) {
       const car = track.center[i]
       const heading = track.heading[i]
 
-      // Map (what the filter localises against), drawn faintly.
-      ctx.lineWidth = 1.25
-      ctx.strokeStyle = line
-      for (const wall of [track.inner, track.outer]) {
-        ctx.beginPath()
-        wall.forEach((p, k) => (k ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))))
-        ctx.closePath()
-        ctx.stroke()
+      // Map (what the filter localises against), drawn faintly. It never moves,
+      // so it is drawn once per size and theme into an offscreen canvas.
+      const dpr = ctx.getTransform().a
+      const key = `${width}x${height}@${dpr}:${mode}`
+      if (state.mapKey !== key) {
+        state.mapKey = key
+        const off = document.createElement('canvas')
+        off.width = Math.round(width * dpr)
+        off.height = Math.round(height * dpr)
+        const g = off.getContext('2d')!
+        g.scale(dpr, dpr)
+        g.lineWidth = 1.25
+        g.strokeStyle = line
+        for (const wall of [track.inner, track.outer]) {
+          g.beginPath()
+          wall.forEach((p, k) => (k ? g.lineTo(X(p), Y(p)) : g.moveTo(X(p), Y(p))))
+          g.closePath()
+          g.stroke()
+        }
+        g.setLineDash([3, 6])
+        g.strokeStyle = surface
+        g.beginPath()
+        track.center.forEach((p, k) => (k ? g.lineTo(X(p), Y(p)) : g.moveTo(X(p), Y(p))))
+        g.closePath()
+        g.stroke()
+        state.map = off
       }
-      ctx.setLineDash([3, 6])
-      ctx.strokeStyle = surface
-      ctx.beginPath()
-      track.center.forEach((p, k) => (k ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))))
-      ctx.closePath()
-      ctx.stroke()
-      ctx.setLineDash([])
+      if (state.map) ctx.drawImage(state.map, 0, 0, width, height)
 
       // LiDAR: 270° fan of rays against nearby walls; hits persist briefly.
       const near = track.walls.filter(([a]) => Math.hypot(a.x - car.x, a.y - car.y) < RANGE + 0.1)
       const sweep = reducedMotion ? 0.5 : (t * 1.6) % 1
-      ctx.lineWidth = 1
+      // Rays batched into two paths (in the sweep, outside it): two strokes a frame, not 45.
+      const rays = [new Path2D(), new Path2D()]
       for (let k = 0; k < RAYS; k++) {
         const angle = heading - FOV / 2 + (k / (RAYS - 1)) * FOV
         const dx = Math.cos(angle)
@@ -172,31 +187,44 @@ function createSimulation(readout: RefObject<Readout>) {
         const hx = car.x + dx * best
         const hy = car.y + dy * best
         const lit = Math.abs(k / (RAYS - 1) - sweep) < 0.08
-        ctx.globalAlpha = lit ? 0.35 : 0.08
-        ctx.strokeStyle = accent
-        ctx.beginPath()
-        ctx.moveTo(X(car), Y(car))
-        ctx.lineTo(X({ x: hx, y: hy }), Y({ x: hx, y: hy }))
-        ctx.stroke()
+        const path = rays[lit ? 1 : 0]
+        path.moveTo(X(car), Y(car))
+        path.lineTo(X({ x: hx, y: hy }), Y({ x: hx, y: hy }))
         if (best < RANGE && (lit || reducedMotion)) state.hits.push({ x: hx, y: hy, born: t })
       }
+      ctx.lineWidth = 1
+      ctx.strokeStyle = accent
+      ctx.globalAlpha = 0.08
+      ctx.stroke(rays[0])
+      ctx.globalAlpha = 0.35
+      ctx.stroke(rays[1])
+
+      // Hits fade out; drawn in five opacity bands so it's five fills, not hundreds.
       state.hits = state.hits.filter((h) => t - h.born < HIT_LIFE).slice(-900)
       ctx.fillStyle = accent
+      const bands = Array.from({ length: 5 }, () => new Path2D())
       for (const h of state.hits) {
-        ctx.globalAlpha = reducedMotion ? 0.9 : Math.max(0, 1 - (t - h.born) / HIT_LIFE)
-        ctx.fillRect(X(h) - 1.3, Y(h) - 1.3, 2.6, 2.6)
+        const life = reducedMotion ? 0.9 : Math.max(0, 1 - (t - h.born) / HIT_LIFE)
+        bands[Math.min(4, Math.floor(life * 5))].rect(X(h) - 1.3, Y(h) - 1.3, 2.6, 2.6)
       }
+      bands.forEach((band, b) => {
+        ctx.globalAlpha = (b + 0.5) / 5
+        ctx.fill(band)
+      })
 
       // Particle cloud: spread grows as confidence drops.
       const spread = (0.012 + (1 - c) * 0.07) * scale
       ctx.fillStyle = warn
+      ctx.globalAlpha = 0.55
+      const cloud = new Path2D()
       for (const p of state.offsets) {
         const wob = Math.sin(t * 2 + p.phase) * 0.15
-        ctx.globalAlpha = 0.55
-        ctx.beginPath()
-        ctx.arc(X(car) + (p.x + wob) * spread, Y(car) + (p.y - wob) * spread, 1.3, 0, Math.PI * 2)
-        ctx.fill()
+        const px = X(car) + (p.x + wob) * spread
+        const py = Y(car) + (p.y - wob) * spread
+        cloud.moveTo(px + 1.3, py)
+        cloud.arc(px, py, 1.3, 0, Math.PI * 2)
       }
+      ctx.fill(cloud)
 
       // The car.
       ctx.globalAlpha = 1

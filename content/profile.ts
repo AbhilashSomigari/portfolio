@@ -20,17 +20,6 @@ export const profile = {
   ],
 } as const
 
-/** Steps of the hero "system trace": an agent run that ends at an eval gate. */
-export const systemTrace = [
-  { label: 'alert', detail: 'checkout 5xx ↑' },
-  { label: 'metrics', detail: 'prometheus' },
-  { label: 'logs', detail: 'payment_processor_error' },
-  { label: 'traces', detail: 'checkout → payment' },
-  { label: 'root cause', detail: 'payment · availability' },
-  { label: 'approval', detail: 'human · at-most-once' },
-  { label: 'eval gate', detail: 'PASS' },
-] as const
-
 /** Home-page numbers. Each one names the files it is counted from. */
 export const stats: Stat[] = [
   {

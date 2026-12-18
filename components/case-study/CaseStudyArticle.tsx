@@ -360,11 +360,11 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
             </p>
             <ul className="mt-5 grid gap-2 sm:grid-cols-2">
               {study.sources.map((source) => (
-                <li key={source.href + source.label} className="min-w-0">
-                  <SourceLink
-                    source={source}
-                    className="flex h-full rounded-card border border-line bg-surface px-4 py-3 text-[0.9rem] font-medium transition-colors hover:border-line-strong hover:bg-surface-2"
-                  />
+                <li
+                  key={source.href + source.label}
+                  className="relative min-w-0 rounded-card border border-line bg-surface px-4 py-3 text-[0.9rem] font-medium transition-colors has-[a:hover]:border-line-strong has-[a:hover]:bg-surface-2"
+                >
+                  <SourceLink source={source} className="after:absolute after:inset-0 after:content-['']" />
                 </li>
               ))}
             </ul>

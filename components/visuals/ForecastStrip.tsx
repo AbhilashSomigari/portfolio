@@ -11,7 +11,8 @@ import { cssVar, mulberry32, useCanvasLoop, type FrameInfo } from './useCanvasLo
 
 const FIELD_W = 192 // tileable horizontally, so the clouds can drift forever
 const FIELD_H = 48
-const MAP = 40 // pixels per rendered map (scaled up with smoothing)
+const MAP = 32 // pixels per rendered map (scaled up with smoothing)
+const PAINT_HZ = 30 // maps repaint at most this often; the page still draws at 60
 const INPUTS = 6
 const STEP = 0.55 // seconds of drift between frames (5 minutes in the real data)
 const WIND = 7 // field cells per second, eastward
@@ -25,7 +26,11 @@ function makeField(seed: number) {
     { cells: 12, amp: 0.27 },
     { cells: 24, amp: 0.13 },
     { cells: 48, amp: 0.05 },
-  ].map((o) => ({ ...o, rows: Math.max(2, Math.round((o.cells * FIELD_H) / FIELD_W)), lattice: grid(o.cells, 64) }))
+  ].map((o) => ({
+    ...o,
+    rows: Math.max(2, Math.round((o.cells * FIELD_H) / FIELD_W)),
+    lattice: grid(o.cells, 64),
+  }))
   const smooth = (x: number) => x * x * (3 - 2 * x)
   for (let y = 0; y < FIELD_H; y++) {
     for (let x = 0; x < FIELD_W; x++) {
@@ -83,7 +88,11 @@ function hex(value: string, fallback: RGB): RGB {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
 
-const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+const mix = (a: RGB, b: RGB, t: number): RGB => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+]
 
 // Infrared look in both themes: warm ground dark, cold cloud tops bright.
 const GROUND: RGB = [16, 18, 26]
@@ -91,42 +100,68 @@ const CLOUD: RGB = [236, 238, 246]
 
 function createForecast() {
   const fields: [Float32Array, Float32Array] = [makeField(7), makeField(23)]
-  const maps = typeof document === 'undefined' ? [] : Array.from({ length: INPUTS + 2 }, () => {
-    const canvas = document.createElement('canvas')
-    canvas.width = MAP
-    canvas.height = MAP
-    const ctx = canvas.getContext('2d')!
-    return { canvas, ctx, image: ctx.createImageData(MAP, MAP) }
-  })
-  const state = { theme: '', accent: [147, 147, 243] as RGB, warn: [251, 191, 36] as RGB, fg3: '#63636e', line: '#d4d4d8', font: 'sans-serif' }
+  const maps =
+    typeof document === 'undefined'
+      ? []
+      : Array.from({ length: INPUTS + 2 }, () => {
+          const canvas = document.createElement('canvas')
+          canvas.width = MAP
+          canvas.height = MAP
+          const ctx = canvas.getContext('2d')!
+          return { canvas, ctx, image: ctx.createImageData(MAP, MAP) }
+        })
+  const state = {
+    theme: '',
+    accent: [147, 147, 243] as RGB,
+    warn: [251, 191, 36] as RGB,
+    fg3: '#63636e',
+    line: '#d4d4d8',
+    font: 'sans-serif',
+  }
 
-  /** Paints one map: a cloud frame at time t, or (delta) the change from t to t + STEP. */
-  function paint(index: number, t: number, delta: boolean) {
+  // Cloud cover for the six inputs and the next frame, recomputed PAINT_HZ times a second.
+  const covers = Array.from({ length: INPUTS + 1 }, () => new Float32Array(MAP * MAP))
+  let paintedTick = -1
+
+  function fill(out: Float32Array, t: number) {
+    for (let j = 0; j < MAP; j++) for (let i = 0; i < MAP; i++) out[j * MAP + i] = cover(fields, i / MAP, j / MAP, t)
+  }
+
+  function put(index: number, colour: (p: number) => RGB) {
     const map = maps[index]
     const data = map.image.data
-    for (let j = 0; j < MAP; j++) {
-      for (let i = 0; i < MAP; i++) {
-        const u = i / MAP
-        const v = j / MAP
-        let rgb: RGB
-        if (delta) {
-          const d = cover(fields, u, v, t + STEP) - cover(fields, u, v, t)
-          const k = clamp01(Math.abs(d) * 3.2)
-          rgb = mix([22, 24, 32], d > 0 ? state.accent : state.warn, k)
-        } else {
-          const c = cover(fields, u, v, t)
-          rgb = mix(GROUND, CLOUD, c)
-          if (c > 0.85) rgb = mix(rgb, state.accent, (c - 0.85) * 2.2)
-        }
-        const o = (j * MAP + i) * 4
-        data[o] = rgb[0]
-        data[o + 1] = rgb[1]
-        data[o + 2] = rgb[2]
-        data[o + 3] = 255
-      }
+    for (let p = 0; p < MAP * MAP; p++) {
+      const rgb = colour(p)
+      data[p * 4] = rgb[0]
+      data[p * 4 + 1] = rgb[1]
+      data[p * 4 + 2] = rgb[2]
+      data[p * 4 + 3] = 255
     }
     map.ctx.putImageData(map.image, 0, 0)
-    return map.canvas
+  }
+
+  function cloud(values: Float32Array) {
+    return (p: number) => {
+      const c = values[p]
+      const rgb = mix(GROUND, CLOUD, c)
+      return c > 0.85 ? mix(rgb, state.accent, (c - 0.85) * 2.2) : rgb
+    }
+  }
+
+  /** Maps 0–5: inputs t−5…t. Map 6: the change t → t+1. Map 7: frame t+1. */
+  function paintAll(now: number) {
+    for (let k = 0; k < INPUTS; k++) {
+      fill(covers[k], now - (INPUTS - 1 - k) * STEP)
+      put(k, cloud(covers[k]))
+    }
+    fill(covers[INPUTS], now + STEP)
+    put(INPUTS + 1, cloud(covers[INPUTS]))
+    const last = covers[INPUTS - 1]
+    const next = covers[INPUTS]
+    put(INPUTS, (p) => {
+      const d = next[p] - last[p]
+      return mix([22, 24, 32], d > 0 ? state.accent : state.warn, clamp01(Math.abs(d) * 3.2))
+    })
   }
 
   function frame(ctx: CanvasRenderingContext2D, img: HTMLCanvasElement, x: number, y: number, size: number, alpha = 1) {
@@ -136,7 +171,6 @@ function createForecast() {
     ctx.roundRect(x, y, size, size, Math.max(4, size * 0.07))
     ctx.clip()
     ctx.imageSmoothingEnabled = true
-    ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(img, x, y, size, size)
     ctx.restore()
   }
@@ -157,6 +191,12 @@ function createForecast() {
       state.fg3 = cssVar(el, '--fg-3', '#63636e')
       state.line = cssVar(el, '--line-strong', '#d4d4d8')
       state.font = cssVar(el, '--font-inter-tight', 'ui-sans-serif, system-ui')
+      paintedTick = -1
+    }
+    const tick = Math.floor(t * PAINT_HZ)
+    if (tick !== paintedTick) {
+      paintAll(t)
+      paintedTick = tick
     }
 
     const pad = 14
@@ -177,8 +217,7 @@ function createForecast() {
     // Inputs: t−5 … t, oldest at the back.
     const deckTop = cy - (f + off * (INPUTS - 1)) / 2
     for (let k = 0; k < INPUTS; k++) {
-      const age = INPUTS - 1 - k
-      const img = paint(k, now - age * STEP, false)
+      const img = maps[k].canvas
       const x = x0 + k * off
       const y = deckTop + k * off
       frame(ctx, img, x, y, f, 0.45 + 0.55 * (k / (INPUTS - 1)))
@@ -216,7 +255,7 @@ function createForecast() {
     const dSize = f * 0.9
     const dx = ax1 + f * 0.06
     const dTop = cy - dSize / 2
-    frame(ctx, paint(INPUTS, now, true), dx, dTop, dSize)
+    frame(ctx, maps[INPUTS].canvas, dx, dTop, dSize)
     ctx.strokeStyle = `rgb(${state.accent.join(',')})`
     ctx.lineWidth = 1.2
     ctx.beginPath()
@@ -235,7 +274,7 @@ function createForecast() {
     const fSize = f * 1.15
     const fx = eqX + f * 0.19
     const fTop = cy - fSize / 2
-    frame(ctx, paint(INPUTS + 1, now + STEP, false), fx, fTop, fSize)
+    frame(ctx, maps[INPUTS + 1].canvas, fx, fTop, fSize)
     ctx.textAlign = 'left'
     ctx.textBaseline = 'top'
     ctx.font = `500 ${Math.max(10.5, Math.min(12, f * 0.11))}px ${state.font}`
@@ -259,21 +298,30 @@ export function ForecastStrip() {
           className="absolute inset-0 size-full"
         />
       </div>
-      <dl className="grid gap-1.5 border-t border-line px-3.5 py-2.5 text-[0.72rem]">
-        {[
-          { name: 'Residual CNN', kelvin: cnn.kelvin, tone: 'bg-accent' },
-          { name: 'Persistence', kelvin: persistence.kelvin, tone: 'bg-line-strong' },
-        ].map((row) => (
-          <div key={row.name} className="grid grid-cols-[6.5rem_1fr_3.2rem] items-center gap-2">
-            <dt className="text-fg-2">{row.name}</dt>
-            <dd className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-              <span className={`block h-full rounded-full ${row.tone}`} style={{ width: `${(row.kelvin / max) * 100}%` }} />
-            </dd>
-            <dd className="text-right tabular-nums text-fg">{row.kelvin.toFixed(2)} K</dd>
-          </div>
-        ))}
-        <p className="pt-0.5 text-fg-3">Test MAE, real results · synthetic clouds</p>
-      </dl>
+      <div className="border-t border-line px-3.5 py-2.5 text-[0.75rem]">
+        <dl className="grid gap-1.5">
+          {[
+            { name: 'Residual CNN', kelvin: cnn.kelvin, tone: 'bg-accent' },
+            {
+              name: 'Persistence',
+              kelvin: persistence.kelvin,
+              tone: 'bg-line-strong',
+            },
+          ].map((row) => (
+            <div key={row.name} className="grid grid-cols-[6.5rem_1fr_3.2rem] items-center gap-2">
+              <dt className="text-fg-2">{row.name}</dt>
+              <dd className="h-1.5 overflow-hidden rounded-full bg-surface-2">
+                <span
+                  className={`block h-full rounded-full ${row.tone}`}
+                  style={{ width: `${(row.kelvin / max) * 100}%` }}
+                />
+              </dd>
+              <dd className="text-right tabular-nums text-fg">{row.kelvin.toFixed(2)} K</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="pt-1.5 text-fg-3">Test MAE, real results · synthetic clouds</p>
+      </div>
     </div>
   )
 }

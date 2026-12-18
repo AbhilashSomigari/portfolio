@@ -23,8 +23,6 @@ export const SECTIONS = [
   { id: 'contact', label: 'Contact' },
 ] as const
 
-export const SECTION_IDS = SECTIONS.map((section) => section.id)
-
 export function cn(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(' ')
 }

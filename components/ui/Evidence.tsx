@@ -15,26 +15,6 @@ export function ContactIcon({ kind, className = 'size-4' }: { kind: ContactKind;
   return <FileText className={className} aria-hidden="true" />
 }
 
-/** The four contact actions, styled by the caller. */
-export function ContactLinks({ className, itemClassName }: { className?: string; itemClassName?: string }) {
-  return (
-    <ul className={className}>
-      {contacts.map((contact) => (
-        <li key={contact.kind}>
-          <a
-            href={contact.href}
-            {...(contact.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            className={itemClassName}
-          >
-            <ContactIcon kind={contact.kind} />
-            <span>{contact.label}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 /** External text link with an arrow and a screen-reader note. */
 export function Ext({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   return (

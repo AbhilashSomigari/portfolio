@@ -41,11 +41,6 @@ export interface LinkItem {
   href: string
 }
 
-export interface FocusArea {
-  title: string
-  summary: string
-}
-
 export interface ExperienceEntry {
   role: string
   organization: string
