@@ -4,10 +4,9 @@ Personal portfolio and project case studies. Every number on the site links
 to the file it came from: a repo README, a committed results file, or the
 résumé.
 
-- **Site:** deployed on Vercel (production = `main`). The old
-  `abhilashsomigari.github.io` address is served by the separate
-  [AbhilashSomigari.github.io](https://github.com/AbhilashSomigari/AbhilashSomigari.github.io)
-  repo, which redirects here keeping the path and `#hash`.
+- **Site:** deployed on Vercel (production = `main`). The repository was
+  renamed from `AbhilashSomigari.github.io`; the old `abhilashsomigari.github.io`
+  address is retired.
 - **Stack:** Next.js (App Router, fully static), React, TypeScript (strict),
   Tailwind CSS v4, Motion, Lucide. No backend, no database.
 
@@ -113,10 +112,7 @@ One-time setup:
 1. **Vercel:** import the repository (framework is detected as Next.js; no
    settings needed). Set `NEXT_PUBLIC_SITE_URL` to the production URL (see
    `.env.example`). If unset, `VERCEL_PROJECT_PRODUCTION_URL` is used.
-2. **Old address:** in the `AbhilashSomigari.github.io` repo, set the
-   repository variable `SITE_URL` to the same URL and run its *Deploy GitHub
-   Pages* workflow. Until then it serves the previous site build.
-3. **Optional secret `VERCEL_DEPLOY_HOOK`** (this repo): only if Vercel does
+2. **Optional secret `VERCEL_DEPLOY_HOOK`** (this repo): only if Vercel does
    not deploy the bot's snapshot commits.
 
 This repo has no GitHub Pages site of its own.
