@@ -122,11 +122,19 @@ test.describe('case study', () => {
 
   test('confidence instrument recomputes speed from the inlier ratio', async ({ page }) => {
     await page.goto('/work/fast-when-certain')
+    await page.waitForLoadState('networkidle')
     const slider = page.getByLabel(/Scan inlier ratio/)
-    await slider.fill('0.2')
-    await expect(page.getByText('0.80', { exact: false }).first()).toBeVisible()
-    await slider.fill('0.9')
-    await expect(page.locator('dd', { hasText: '2.04' })).toBeVisible()
+    const value = (term: string) => page.locator('dt', { hasText: term }).locator('xpath=following-sibling::dd[1]')
+    // Retry the fill: on slow engines it can land before hydration attaches handlers.
+    const setRatio = async (ratio: string, confidence: string, speed: RegExp) =>
+      expect(async () => {
+        await slider.fill(ratio)
+        await expect(value('Confidence')).toHaveText(confidence, { timeout: 1_000 })
+        await expect(value('Target speed')).toHaveText(speed, { timeout: 1_000 })
+      }).toPass()
+    await setRatio('0.2', '0.00', /^0\.80/)
+    await setRatio('0.45', '0.50', /^1\.42/)
+    await setRatio('0.9', '1.00', /^2\.04/)
   })
 
   test('work index filters by area', async ({ page }) => {
