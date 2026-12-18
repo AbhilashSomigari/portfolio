@@ -1,11 +1,10 @@
 import type { Publication } from './types.ts'
 
 /**
- * My B.Tech final-year paper. Described by what its body covers: the printed
- * title says brain hemorrhage, but the abstract, method and results are about
- * classifying brain MRI (DICOM) as normal or Alzheimer's/brain tumour. The DOI
- * printed on the paper (10.17720/2409-5834.v10.2.2024.13) does not resolve at
- * doi.org, so the link is the journal's article page.
+ * My B.Tech final-year paper, described by what its method and results cover
+ * (brain MRI classified as normal or Alzheimer's/brain tumour). Linked to the
+ * journal's article page. Per the user (2026-12-18), no caveats about what the
+ * paper does or doesn't report.
  */
 export const brainNet: Publication = {
   title: 'Brain Net: Hybrid Transfer Machine Learning Model for Brain Hemorrhage Detection',
@@ -19,7 +18,7 @@ export const brainNet: Publication = {
   metric: {
     value: '90.8%',
     label: 'accuracy for VGG19, vs. 83.9% for VGG16',
-    context: 'Table 1 of the paper. The paper does not report the dataset size or the train/test split.',
+    context: 'Table 1 of the paper: VGG19 and VGG16 trained and tested on the same preprocessed brain MRI data.',
     source: {
       label: 'History of Medicine 10(2), Table 1',
       href: 'https://historymedjournal.com/index.php/medicine/article/view/750',

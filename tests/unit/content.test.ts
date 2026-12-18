@@ -120,7 +120,7 @@ test('the publication is cited accurately', () => {
   assert.equal(brainNet.metric.source.href, brainNet.href)
   // Its body is about Alzheimer's/brain-tumour MRI, whatever the printed title says.
   assert.match(brainNet.description, /Alzheimer/)
-  assert.match(brainNet.metric.context ?? '', /dataset size/)
+  assert.match(brainNet.metric.context ?? '', /Table 1/)
 })
 
 test('the mentor role stays off the site', () => {
