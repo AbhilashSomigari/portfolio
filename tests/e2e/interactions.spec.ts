@@ -183,6 +183,18 @@ test.describe('home', () => {
     await expect(map).toHaveAttribute('src', /^https:\/\/www\.openstreetmap\.org\/export\/embed\.html\?/)
   })
 
+  test('animations run only while on screen', async ({ page }) => {
+    await page.goto('/')
+    const status = page.locator('#work').getByText(/● (passed|running)/)
+    // Below the fold the replay stays on its finished frame.
+    await expect(status).not.toBeInViewport()
+    await page.waitForTimeout(1200)
+    await expect(status).toHaveText('● passed')
+    // On screen it starts replaying the run.
+    await status.scrollIntoViewIfNeeded()
+    await expect(status).toHaveText('● running', { timeout: 5_000 })
+  })
+
   test('no page scrolls sideways', async ({ page }) => {
     for (const route of ['/', '/work', '/work/rootline', '/work/evalforge', '/work/fast-when-certain', '/work/goes-cloud-forecasting', '/work/explainable-detection']) {
       await page.goto(route)
