@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { caseStudies } from '../../content/case-studies/index.ts'
 import { projects } from '../../content/projects.ts'
-import { researchThemes } from '../../content/research.ts'
+import { brainNet } from '../../content/research.ts'
 import { experience } from '../../content/experience.ts'
 import { stats } from '../../content/profile.ts'
 import type { Source } from '../../content/types.ts'
@@ -21,13 +21,21 @@ const ALLOWED_SOURCE = [
   /^https:\/\/github\.com\/AbhilashSomigari\/[\w.-]+(\/blob\/main\/[\w./-]+(#[\w-]+)?)?$/,
   /^https:\/\/pypi\.org\/project\/evalforge-agents\/$/,
   /^\/resume\.pdf$/,
+  // The B.Tech paper's article page (its printed DOI does not resolve).
+  /^https:\/\/historymedjournal\.com\/index\.php\/medicine\/article\/view\/750$/,
 ]
 
-function assertSource(source: Source, where: string) {
+/** Only a case study written up in an unpublished manuscript may cite it without a link. */
+function assertSource(source: Source, where: string, manuscript = false) {
   assert.ok(source.label.trim().length > 0, `${where}: source needs a label`)
+  if (source.href === undefined) {
+    assert.ok(manuscript, `${where}: only a manuscript study may cite a source without a link`)
+    assert.match(source.label, /^Manuscript in preparation/, `${where}: an unlinked source must be the manuscript`)
+    return
+  }
   assert.ok(
-    ALLOWED_SOURCE.some((pattern) => pattern.test(source.href)),
-    `${where}: source ${source.href} must be a repo file, the PyPI page or the résumé`,
+    ALLOWED_SOURCE.some((pattern) => pattern.test(source.href!)),
+    `${where}: source ${source.href} must be a repo file, the PyPI page, the paper or the résumé`,
   )
 }
 
@@ -37,8 +45,16 @@ test('case-study slugs are unique and URL-safe', () => {
   for (const slug of slugs) assert.match(slug, /^[a-z0-9-]+$/)
 })
 
-test('every case study points at a public repository', () => {
+test('every case study points at a public repository, or is a manuscript', () => {
   for (const study of caseStudies) {
+    if (!study.repo) {
+      assert.equal(study.status, 'manuscript', `${study.slug}: no repo, so it must be a manuscript in preparation`)
+      assert.ok(
+        study.evaluation.caveats.some((caveat) => /not been peer reviewed/.test(caveat)),
+        `${study.slug}: a manuscript study must say it hasn't been peer reviewed`,
+      )
+      continue
+    }
     assert.ok(publicRepos.has(study.repo) || snapshot.aliases[study.repo], `${study.slug}: repo ${study.repo} is not public`)
   }
 })
@@ -48,7 +64,7 @@ test('every headline metric says where it came from', () => {
     assert.equal(study.metrics.length, 3, `${study.slug}: exactly three headline metrics`)
     study.metrics.forEach((metric, i) => {
       assert.ok(metric.value.trim(), `${study.slug} metric ${i}: value`)
-      assertSource(metric.source, `${study.slug} metric ${i}`)
+      assertSource(metric.source, `${study.slug} metric ${i}`, study.status === 'manuscript')
     })
   }
 })
@@ -56,11 +72,11 @@ test('every headline metric says where it came from', () => {
 test('every results table and listed source is verifiable', () => {
   for (const study of caseStudies) {
     for (const table of study.evaluation.tables) {
-      assertSource(table.source, `${study.slug} table "${table.caption}"`)
+      assertSource(table.source, `${study.slug} table "${table.caption}"`, study.status === 'manuscript')
       for (const row of table.rows) assert.equal(row.length, table.columns.length, `${study.slug}: row width`)
     }
     assert.ok(study.sources.length > 0, `${study.slug}: sources`)
-    study.sources.forEach((source, i) => assertSource(source, `${study.slug} source ${i}`))
+    study.sources.forEach((source, i) => assertSource(source, `${study.slug} source ${i}`, study.status === 'manuscript'))
   }
 })
 
@@ -94,8 +110,28 @@ test('project cards: public repos, sourced results', () => {
 
 test('cross-links from research and experience resolve', () => {
   const slugs = new Set(caseStudies.map((study) => study.slug))
-  for (const theme of researchThemes) if (theme.caseStudy) assert.ok(slugs.has(theme.caseStudy), theme.title)
-  for (const role of experience) if (role.caseStudy) assert.ok(slugs.has(role.caseStudy), role.role)
+  for (const role of experience) for (const slug of role.caseStudies ?? []) assert.ok(slugs.has(slug), `${role.role}: ${slug}`)
+})
+
+test('the publication is cited accurately', () => {
+  assert.equal(brainNet.authors.length, 4)
+  assert.ok(brainNet.authors.includes('Abhilash Reddy Somigari'))
+  assertSource(brainNet.metric.source, 'publication metric')
+  assert.equal(brainNet.metric.source.href, brainNet.href)
+  // Its body is about Alzheimer's/brain-tumour MRI, whatever the printed title says.
+  assert.match(brainNet.description, /Alzheimer/)
+  assert.match(brainNet.metric.context ?? '', /dataset size/)
+})
+
+test('the mentor role stays off the site', () => {
+  assert.ok(!experience.some((role) => role.organization === 'Smart Interviews'))
+  const years = stats.find((stat) => stat.value === '3+')
+  assert.ok(years, 'years stat')
+  assert.ok(
+    years.sources.some((source) => source.href === brainNet.href),
+    'years stat cites the B.Tech paper',
+  )
+  assert.ok(!/Smart Interviews/.test(years.context))
 })
 
 test('every home-page number names its sources', () => {
@@ -135,6 +171,9 @@ test('LinkedIn post links are clean public post URLs', () => {
 test('experience impacts are numbers stated in the role bullets', () => {
   for (const role of experience) {
     if (!role.impact) continue
-    assert.ok(role.bullets.some((bullet) => bullet.includes(role.impact!.value)), `${role.role}: ${role.impact.value} must appear in a bullet`)
+    assert.ok(
+      role.bullets.some((bullet) => bullet.includes(role.impact!.value)),
+      `${role.role}: ${role.impact.value} must appear in a bullet`,
+    )
   }
 })

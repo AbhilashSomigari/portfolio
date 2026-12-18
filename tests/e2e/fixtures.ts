@@ -8,6 +8,7 @@ export const ROUTES = [
   '/work/fast-when-certain',
   '/work/explainable-detection',
   '/work/goes-cloud-forecasting',
+  '/work/surgical-video-analysis',
 ] as const
 
 /** Collects console errors and page errors; asserted empty after each test. */

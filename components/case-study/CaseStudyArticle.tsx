@@ -14,6 +14,7 @@ import { StackDiagram } from '@/components/case-study/StackDiagram'
 import { ResultsTable } from '@/components/case-study/ResultsTable'
 import { SourceLink } from '@/components/case-study/SourceLink'
 import { ConfidenceSpeed } from '@/components/instruments/ConfidenceSpeed'
+import { ResectionSchematic } from '@/components/visuals/ResectionSchematic'
 
 const SECTIONS = [
   { id: 'problem', label: 'Problem' },
@@ -42,10 +43,7 @@ function Prose({ paragraphs }: { paragraphs: string[] }) {
   return (
     <div className="max-w-[68ch] space-y-5">
       {paragraphs.map((paragraph, i) => (
-        <p
-          key={paragraph}
-          className={cn('text-pretty leading-[1.75]', i === 0 ? 'text-[1.125rem] text-fg' : 'text-[1.0625rem] text-fg-2')}
-        >
+        <p key={paragraph} className={cn('text-pretty leading-[1.75]', i === 0 ? 'text-[1.125rem] text-fg' : 'text-[1.0625rem] text-fg-2')}>
           {paragraph}
         </p>
       ))}
@@ -68,7 +66,7 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
   const videos = study.media?.filter((item) => item.kind === 'video-link') ?? []
   // The repo itself gets the main button; other links (PyPI, videos) follow it.
   const otherLinks = study.links.filter((link) => link.href.replace(/\/$/, '') !== `https://github.com/AbhilashSomigari/${study.repo}`)
-  const decisionLog = study.sources.find((source) => source.href.endsWith('docs/DECISIONS.md'))
+  const decisionLog = study.sources.find((source) => source.href?.endsWith('docs/DECISIONS.md'))
   // Fig. 1 is the architecture diagram; images are numbered after it.
   let figure = 2
 
@@ -80,7 +78,7 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
     author: { '@type': 'Person', name: links.name, url: SITE_URL },
     url: `${SITE_URL}/work/${study.slug}`,
     keywords: study.stack.join(', '),
-    isBasedOn: `https://github.com/AbhilashSomigari/${study.repo}`,
+    ...(study.repo ? { isBasedOn: `https://github.com/AbhilashSomigari/${study.repo}` } : {}),
   }
 
   return (
@@ -94,10 +92,7 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
           All work
         </Link>
         <p className="mt-8 text-[0.9rem] font-medium text-accent">{study.kicker}</p>
-        <h1
-          id="case-title"
-          className="mt-3 text-balance text-[clamp(2.6rem,7vw,5rem)] font-semibold leading-[0.98] tracking-[-0.045em]"
-        >
+        <h1 id="case-title" className="mt-3 text-balance text-[clamp(2.6rem,7vw,5rem)] font-semibold leading-[0.98] tracking-[-0.045em]">
           {study.title}
         </h1>
         <p className="mt-5 max-w-3xl text-balance text-[clamp(1.2rem,2.2vw,1.55rem)] leading-snug tracking-[-0.015em] text-fg-2">
@@ -105,6 +100,11 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
         </p>
 
         <ul className="mt-6 flex flex-wrap gap-2" aria-label="About this project">
+          {study.status === 'manuscript' ? (
+            <li>
+              <Chip tone="accent">Manuscript in preparation</Chip>
+            </li>
+          ) : null}
           <li>
             <Chip>{study.context}</Chip>
           </li>
@@ -119,27 +119,34 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
           </li>
         </ul>
 
-        <div className="mt-6 flex flex-wrap items-center gap-2">
-          <IconLink href={repoUrl(study.repo)} icon="github" primary>
-            View the code
-          </IconLink>
-          {study.linkedinPost ? (
-            <IconLink href={study.linkedinPost} icon="linkedin">
-              LinkedIn post
-            </IconLink>
-          ) : null}
-          {otherLinks.map((link) => (
-            <Ext
-              key={link.href}
-              href={link.href}
-              className="rounded-full border border-line bg-surface px-3 py-1.5 text-[0.8rem] font-medium transition-colors hover:border-line-strong hover:bg-surface-2"
-            >
-              {link.label}
-            </Ext>
-          ))}
-        </div>
+        {study.repo || study.linkedinPost || otherLinks.length > 0 ? (
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            {study.repo ? (
+              <IconLink href={repoUrl(study.repo)} icon="github" primary>
+                View the code
+              </IconLink>
+            ) : null}
+            {study.linkedinPost ? (
+              <IconLink href={study.linkedinPost} icon="linkedin">
+                LinkedIn post
+              </IconLink>
+            ) : null}
+            {otherLinks.map((link) => (
+              <Ext
+                key={link.href}
+                href={link.href}
+                className="rounded-full border border-line bg-surface px-3 py-1.5 text-[0.8rem] font-medium transition-colors hover:border-line-strong hover:bg-surface-2"
+              >
+                {link.label}
+              </Ext>
+            ))}
+          </div>
+        ) : null}
 
-        <ul className="mt-10 grid gap-px overflow-hidden rounded-panel border border-line bg-line md:grid-cols-3" aria-label="Headline results">
+        <ul
+          className="mt-10 grid gap-px overflow-hidden rounded-panel border border-line bg-line md:grid-cols-3"
+          aria-label="Headline results"
+        >
           {study.metrics.map((metric) => (
             <li key={metric.label} className="flex flex-col bg-surface p-6">
               <p className="text-[clamp(2.2rem,4vw,2.9rem)] font-semibold leading-none tracking-[-0.045em] tabular-nums">{metric.value}</p>
@@ -157,10 +164,7 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
         </h2>
         <ol className="mt-3 grid gap-4 md:grid-cols-3">
           {GLANCE.map((item, i) => (
-            <li
-              key={item.key}
-              className={cn('panel p-6', i === 2 && 'border-accent/30 bg-accent-soft')}
-            >
+            <li key={item.key} className={cn('panel p-6', i === 2 && 'border-accent/30 bg-accent-soft')}>
               <p className="flex items-center gap-2 text-[0.9rem] font-semibold">
                 <item.icon className="size-4 text-accent" aria-hidden="true" />
                 {item.title}
@@ -190,6 +194,11 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
             {study.instrument === 'confidence-speed' ? (
               <div className="mt-6">
                 <ConfidenceSpeed />
+              </div>
+            ) : null}
+            {study.instrument === 'resection' ? (
+              <div className="mt-6">
+                <ResectionSchematic />
               </div>
             ) : null}
             {videos.length > 0 ? (
@@ -230,8 +239,11 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
                       {decision.title}
                     </h3>
                     {decision.ref ? (
-                      decisionLog ? (
-                        <Ext href={decisionLog.href} className="shrink-0 rounded-full bg-surface-2 px-2.5 py-0.5 text-[0.75rem] font-medium text-fg-2 hover:text-fg">
+                      decisionLog?.href ? (
+                        <Ext
+                          href={decisionLog.href}
+                          className="shrink-0 rounded-full bg-surface-2 px-2.5 py-0.5 text-[0.75rem] font-medium text-fg-2 hover:text-fg"
+                        >
                           {decision.ref}
                           <span className="sr-only"> in the decision log</span>
                         </Ext>
@@ -242,9 +254,17 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
                   </div>
                   <dl className="mt-5 space-y-4 text-[1rem] leading-relaxed">
                     {[
-                      { term: 'Choice', text: decision.choice, tone: 'text-fg' },
+                      {
+                        term: 'Choice',
+                        text: decision.choice,
+                        tone: 'text-fg',
+                      },
                       { term: 'Why', text: decision.why, tone: 'text-fg-2' },
-                      { term: 'Trade-off', text: decision.tradeoff, tone: 'text-fg-2' },
+                      {
+                        term: 'Trade-off',
+                        text: decision.tradeoff,
+                        tone: 'text-fg-2',
+                      },
                     ].map((row) => (
                       <div key={row.term} className="grid gap-1 sm:grid-cols-[6.5rem_1fr] sm:gap-4">
                         <dt className="text-[0.85rem] font-semibold text-fg-3 sm:pt-0.5">{row.term}</dt>
@@ -355,13 +375,22 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
 
           <CaseSection id="sources" index={8} title="Sources">
             <p className="max-w-[68ch] text-[1rem] leading-relaxed text-fg-2">
-              Every number and claim on this page comes from one of these files, linked at their current version on{' '}
-              <code className="rounded bg-surface-2 px-1 text-[0.9em]">main</code>.
+              {study.status === 'manuscript' ? (
+                <>
+                  Every number and claim on this page comes from one of these. The manuscript is in preparation, so it isn’t public
+                  yet; the résumé is linked.
+                </>
+              ) : (
+                <>
+                  Every number and claim on this page comes from one of these files, linked at their current version on{' '}
+                  <code className="rounded bg-surface-2 px-1 text-[0.9em]">main</code>.
+                </>
+              )}
             </p>
             <ul className="mt-5 grid gap-2 sm:grid-cols-2">
               {study.sources.map((source) => (
                 <li
-                  key={source.href + source.label}
+                  key={(source.href ?? '') + source.label}
                   className="relative min-w-0 rounded-card border border-line bg-surface px-4 py-3 text-[0.9rem] font-medium transition-colors has-[a:hover]:border-line-strong has-[a:hover]:bg-surface-2"
                 >
                   <SourceLink source={source} className="after:absolute after:inset-0 after:content-['']" />
@@ -376,7 +405,11 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
       <nav aria-label="More case studies" className="mx-auto mt-20 grid max-w-6xl gap-4 px-5 sm:px-8 md:grid-cols-2">
         {[
           { study: previous, label: 'Previous case study', align: '' },
-          { study: next, label: 'Next case study', align: 'md:text-right md:items-end' },
+          {
+            study: next,
+            label: 'Next case study',
+            align: 'md:text-right md:items-end',
+          },
         ].map((item) => (
           <Link
             key={item.label}

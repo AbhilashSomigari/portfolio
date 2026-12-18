@@ -245,6 +245,86 @@ body {
   transform: scaleY(0);
 }
 
+/* Surgical-video schematic (components/visuals/ResectionSchematic): one 10 s
+   cycle, paused off screen. The resting style is the finished state, so with
+   motion off (or animations killed) the figure is complete. Only shapes move;
+   text never fades, so it stays readable at every moment. */
+.resection [data-step] {
+  animation-duration: 10s;
+  animation-iteration-count: infinite;
+  animation-timing-function: var(--ease-out-expo);
+  animation-play-state: paused;
+}
+.resection[data-play="true"] [data-step] {
+  animation-play-state: running;
+}
+.resection [data-step="box"] {
+  stroke-dasharray: 1;
+  animation-name: rs-draw;
+}
+.resection [data-step="ref"] {
+  animation-name: rs-ref;
+}
+.resection [data-step="cut"] {
+  animation-name: rs-cut;
+}
+.resection [data-step="sleeve"] {
+  animation-name: rs-sleeve;
+}
+.resection [data-step="bar"] {
+  transform-origin: left;
+  animation-name: rs-bar;
+}
+@keyframes rs-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  14%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rs-ref {
+  0%,
+  14% {
+    opacity: 0;
+  }
+  26%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes rs-cut {
+  0%,
+  34% {
+    opacity: 0;
+  }
+  44%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes rs-sleeve {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  54%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes rs-bar {
+  0%,
+  62% {
+    transform: scaleX(0);
+  }
+  84%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
 /* Native <dialog> backdrop (command palette, mobile menu). */
 dialog::backdrop {
   background: rgba(10, 10, 20, 0.35);

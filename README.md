@@ -4,9 +4,11 @@ Personal portfolio of **Abhilash Reddy Somigari**: AI/ML engineer working on
 agentic systems and LLM evaluation.
 
 The site has in-depth case studies of Rootline, EvalForge, Fast When Certain,
-explainable satellite object detection and GOES-16 cloud forecasting. Every
-number on it links to the file it came from: a repository README, a committed
-results file, or the résumé.
+GOES-16 cloud forecasting, explainable satellite object detection and surgical
+video analysis. Every number on it links to where it came from: a repository
+README, a committed results file, the published paper, or the résumé. The
+surgical-video study is a manuscript in preparation, so its numbers name the
+manuscript without a link.
 
 **Stack:** Next.js (App Router, statically generated), React, TypeScript,
 Tailwind CSS, Motion, Lucide. Set in Inter Tight. No backend. Deployed on Vercel.

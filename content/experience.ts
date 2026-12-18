@@ -14,7 +14,7 @@ export const experience: ExperienceEntry[] = [
       'Built a SAM3 video-segmentation pipeline over 20 laparoscopic surgeries; a scaling-based normalization made cross-frame comparisons 30% more reliable, and automated cut-ratio analysis cut manual review by 40%.',
     ],
     tech: ['PyTorch', 'YOLOv5', 'SAM3', 'Grad-CAM / EigenCAM', 'Flask', 'React'],
-    caseStudy: 'explainable-detection',
+    caseStudies: ['explainable-detection', 'surgical-video-analysis'],
     impact: { value: '70%', label: 'less manual heatmap inspection' },
   },
   {
@@ -28,7 +28,7 @@ export const experience: ExperienceEntry[] = [
       'Designed spatiotemporal ML assignments (CNN and ConvLSTM cloud forecasting vs. a persistence baseline in PyTorch), improving evaluation consistency by 25%.',
     ],
     tech: ['Python', 'PyTorch', 'GOES-16 Data', 'ConvLSTM'],
-    caseStudy: 'goes-cloud-forecasting',
+    caseStudies: ['goes-cloud-forecasting'],
     impact: { value: '35%', label: 'higher student submission success' },
   },
   {
@@ -43,17 +43,5 @@ export const experience: ExperienceEntry[] = [
     ],
     tech: ['Python', 'Flask', 'REST APIs', 'Pandas', 'NumPy'],
     impact: { value: '30%', label: 'less manual data handling' },
-  },
-  {
-    role: 'Mentor',
-    organization: 'Smart Interviews',
-    location: 'Hyderabad, India',
-    start: 'Oct 2023',
-    end: 'Dec 2023',
-    bullets: [
-      'Mentored 80+ students in data structures and algorithms through lectures, live coding, and doubt-solving sessions.',
-    ],
-    tech: ['Data Structures & Algorithms'],
-    impact: { value: '80+', label: 'students mentored in DSA' },
   },
 ]

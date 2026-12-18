@@ -16,7 +16,8 @@ export const PROJECT_TAGS: ProjectTag[] = [
 /** Where a claim can be checked. Every number on the site points at one. */
 export interface Source {
   label: string
-  href: string
+  /** Left out only for an unpublished manuscript, which has no public copy yet. */
+  href?: string
 }
 
 /** A measured outcome. `context` says how it was measured; `source` proves it. */
@@ -49,8 +50,8 @@ export interface ExperienceEntry {
   end: string
   bullets: string[]
   tech: string[]
-  /** Case-study slug this role's work is written up in. */
-  caseStudy?: string
+  /** Case-study slugs this role's work is written up in. */
+  caseStudies?: string[]
   /** The role's headline result, taken from one of its bullets. */
   impact?: { value: string; label: string }
 }
@@ -126,7 +127,10 @@ export interface Media {
 
 export interface CaseStudy {
   slug: string
-  repo: string
+  /** Public repository. Only a study whose write-up is a manuscript may have none. */
+  repo?: string
+  /** Set when the work is written up in a manuscript that isn't published yet. */
+  status?: 'manuscript'
   title: string
   /** Short category line, e.g. "Agentic AI · Incident response". */
   kicker: string
@@ -152,15 +156,31 @@ export interface CaseStudy {
   next: string[]
   media?: Media[]
   /** Optional interactive widget rendered in the architecture section. */
-  instrument?: 'confidence-speed'
+  instrument?: 'confidence-speed' | 'resection'
   sources: Source[]
 }
 
-export interface ResearchTheme {
+/** A published paper. */
+export interface Publication {
   title: string
+  authors: string[]
+  venue: string
+  /** Volume, issue and pages as printed. */
+  citation: string
+  date: string
+  href: string
   description: string
-  tags: string[]
-  caseStudy?: string
+  metric: Metric
+}
+
+/** One line of a console replay. */
+export type ConsoleTone = 'fg' | 'dim' | 'mid' | 'good' | 'warn' | 'accent'
+
+export interface ConsoleLine {
+  text: string
+  tone: ConsoleTone
+  /** Extra space above the line, to separate phases of the run. */
+  gap?: boolean
 }
 
 export interface SkillGroup {

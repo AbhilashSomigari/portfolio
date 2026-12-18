@@ -1,4 +1,4 @@
-import { expect, isMobile, setTheme, test } from './fixtures'
+import { ROUTES, expect, isMobile, setTheme, test } from './fixtures'
 
 test.describe('theme', () => {
   test('toggle persists across reloads and is applied before hydration', async ({ page }) => {
@@ -150,8 +150,9 @@ test.describe('case study', () => {
 
   test('work index lists every case study, project and repo', async ({ page }) => {
     await page.goto('/work')
-    await expect(page.getByRole('heading', { name: /Case studies/ })).toBeVisible()
-    for (const slug of ['rootline', 'evalforge', 'fast-when-certain', 'goes-cloud-forecasting', 'explainable-detection']) {
+    await expect(page.getByRole('heading', { name: /^Systems/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /^Research/ })).toBeVisible()
+    for (const slug of ['rootline', 'evalforge', 'fast-when-certain', 'goes-cloud-forecasting', 'explainable-detection', 'surgical-video-analysis']) {
       await expect(page.locator(`main a[href="/work/${slug}"]`).first()).toBeVisible()
     }
     await expect(page.getByRole('heading', { name: /Smaller projects/ })).toBeVisible()
@@ -195,8 +196,31 @@ test.describe('home', () => {
     await expect(status).toHaveText('● running', { timeout: 5_000 })
   })
 
+  test('the hero console holds the finished run, then replays it', async ({ page }) => {
+    await page.goto('/')
+    const status = page.locator('#hero-title').locator('xpath=ancestor::section').getByText(/● (resolved|running)/)
+    await expect(status).toHaveText('● resolved')
+    await status.scrollIntoViewIfNeeded()
+    await expect(status).toHaveText('● running', { timeout: 10_000 })
+  })
+
+  test('research shows the surgical case study and the B.Tech paper', async ({ page }) => {
+    await page.goto('/')
+    const research = page.locator('#research')
+    await expect(research.getByRole('link', { name: /Read the case study\s*:\s*Surgical Video Analysis/ })).toHaveAttribute(
+      'href',
+      '/work/surgical-video-analysis',
+    )
+    await expect(research.getByText('Manuscript in preparation', { exact: true })).toBeVisible()
+    await expect(research.getByRole('link', { name: /Read the paper/ })).toHaveAttribute(
+      'href',
+      'https://historymedjournal.com/index.php/medicine/article/view/750',
+    )
+    await expect(page.locator('#experience')).not.toContainText('Smart Interviews')
+  })
+
   test('no page scrolls sideways', async ({ page }) => {
-    for (const route of ['/', '/work', '/work/rootline', '/work/evalforge', '/work/fast-when-certain', '/work/goes-cloud-forecasting', '/work/explainable-detection']) {
+    for (const route of ROUTES) {
       await page.goto(route)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow, route).toBeLessThanOrEqual(0)
@@ -215,7 +239,9 @@ test.describe('reduced motion', () => {
       }
     })
     await expect(page.locator('[data-fig="armed"]')).toHaveCount(0)
-    await expect(page.locator('#work').getByText('PASS   every gate met')).toBeVisible()
+    await expect(page.locator('#work').getByText('exit 0 · merge allowed')).toBeVisible()
+    await expect(page.getByText(/benchmark\s+93\.3% top-1 vs 30\.0% alert-only/)).toBeVisible()
+    await expect(page.getByText('● resolved')).toBeVisible()
     const opacity = await page.locator('#experience article').last().evaluate((el) => getComputedStyle(el).opacity)
     expect(Number(opacity)).toBe(1)
   })

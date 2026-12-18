@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react'
 import { mainProjects, sectionCopy } from '@/lib/portfolio'
 import { Evidence, IconLink } from '@/components/ui/Evidence'
 import { AgentGraphMini } from '@/components/visuals/AgentGraphMini'
-import { EvalRun } from '@/components/visuals/EvalRun'
+import { EvalPipeline } from '@/components/visuals/EvalPipeline'
 import { FwcTile } from '@/components/visuals/FwcTile'
 import { ForecastStrip } from '@/components/visuals/ForecastStrip'
 import { cn } from '@/lib/site'
@@ -17,7 +17,7 @@ const VISUALS: Record<string, ReactNode> = {
       <p className="mt-2 text-[0.72rem] text-fg-3">Alert → agent → five evidence tools → root cause → human approval</p>
     </div>
   ),
-  evalforge: <EvalRun />,
+  evalforge: <EvalPipeline />,
   'fast-when-certain': <FwcTile />,
   'goes-cloud-forecasting': <ForecastStrip />,
 }
@@ -74,12 +74,16 @@ export function Work() {
                   <span className="sr-only">: {project.title}</span>
                   <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
-                <IconLink href={project.repoUrl} icon="github">
-                  Code<span className="sr-only"> for {project.title} on GitHub</span>
-                </IconLink>
+                {project.repoUrl ? (
+                  <IconLink href={project.repoUrl} icon="github">
+                    Code
+                    <span className="sr-only"> for {project.title} on GitHub</span>
+                  </IconLink>
+                ) : null}
                 {project.linkedinPost ? (
                   <IconLink href={project.linkedinPost} icon="linkedin">
-                    Post<span className="sr-only"> about {project.title} on LinkedIn</span>
+                    Post
+                    <span className="sr-only"> about {project.title} on LinkedIn</span>
                   </IconLink>
                 ) : null}
               </div>

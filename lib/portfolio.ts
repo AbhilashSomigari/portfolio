@@ -4,7 +4,7 @@
 import { caseStudies, featured, getCaseStudy, researchCaseStudies } from '@/content/case-studies'
 import { projects } from '@/content/projects'
 import { experience } from '@/content/experience'
-import { researchThemes, researchNote } from '@/content/research'
+import { brainNet, researchNote } from '@/content/research'
 import { skills } from '@/content/skills'
 import { education, certifications } from '@/content/education'
 import { links, codingProfiles } from '@/content/links'
@@ -21,14 +21,18 @@ export const person = {
   about: profile.about,
   location: links.location,
   availability: profile.availability,
-  disciplines: profile.disciplines,
 }
 
 export const contacts = [
   { kind: 'resume', label: 'Résumé', href: links.resume, external: false },
   { kind: 'github', label: 'GitHub', href: links.github, external: true },
   { kind: 'linkedin', label: 'LinkedIn', href: links.linkedin, external: true },
-  { kind: 'email', label: 'Email', href: `mailto:${links.email}`, external: false },
+  {
+    kind: 'email',
+    label: 'Email',
+    href: `mailto:${links.email}`,
+    external: false,
+  },
 ] as const
 
 export const email = links.email
@@ -46,18 +50,21 @@ export const stats: Stat[] = [
 
 export { sectionCopy }
 
-/** The four main projects. */
-/** Every case study, for the /work index. */
-export const allCaseStudies = caseStudies.map((study) => ({
+/** Every case study, for the /work index: main systems first, then research. */
+const caseCard = (study: (typeof caseStudies)[number]) => ({
   slug: study.slug,
   title: study.title,
   kicker: study.kicker,
   oneLiner: study.oneLiner,
   stack: study.stack.slice(0, 5),
   metric: study.metrics[0],
-  repoUrl: repoUrl(study.repo),
+  repoUrl: study.repo ? repoUrl(study.repo) : undefined,
   linkedinPost: study.linkedinPost,
-}))
+  manuscript: study.status === 'manuscript',
+})
+export const systemCaseStudies = featured.map(caseCard)
+export const researchCaseCards = researchCaseStudies.map(caseCard)
+export const caseStudyCount = caseStudies.length
 
 export const mainProjects = featured.map((study) => ({
   slug: study.slug,
@@ -65,7 +72,7 @@ export const mainProjects = featured.map((study) => ({
   kicker: study.kicker,
   oneLiner: study.oneLiner,
   metric: study.metrics[0],
-  repoUrl: repoUrl(study.repo),
+  repoUrl: study.repo ? repoUrl(study.repo) : undefined,
   linkedinPost: study.linkedinPost,
 }))
 
@@ -78,39 +85,41 @@ export const roles = experience.map((role) => ({
   start: role.start,
   end: role.end,
   // "2025–26" when a role spans two years, so the timeline reads in order.
-  year:
-    role.start.slice(-4) === role.end.slice(-4) ? role.start.slice(-4) : `${role.start.slice(-4)}–${role.end.slice(-2)}`,
+  year: role.start.slice(-4) === role.end.slice(-4) ? role.start.slice(-4) : `${role.start.slice(-4)}–${role.end.slice(-2)}`,
   summary: role.bullets[0],
   detail: role.bullets.slice(1),
   tech: role.tech,
-  caseStudy: role.caseStudy,
-  caseStudyTitle: caseTitle(role.caseStudy),
+  caseStudies: (role.caseStudies ?? []).map((slug) => ({
+    slug,
+    title: caseTitle(slug) ?? slug,
+  })),
   impact: role.impact,
 }))
 
-/** Research: explainable detection leads (it has a case study), then the
- *  surgical-video and agent-evaluation threads. */
+/** Research: the two research case studies, then the B.Tech publication. */
 export const research = [
   ...researchCaseStudies.map((study) => ({
+    kind: 'case-study' as const,
     title: study.title,
     description: study.oneLiner,
     tags: study.stack.slice(0, 3),
     href: `/work/${study.slug}`,
-    linkLabel: 'Read the case study',
-    repoUrl: repoUrl(study.repo),
+    repoUrl: study.repo ? repoUrl(study.repo) : undefined,
+    manuscript: study.status === 'manuscript',
     metric: study.metrics[0],
+    venue: undefined,
   })),
-  ...researchThemes
-    .filter((theme) => theme.title === 'Surgical Video Analysis' || theme.title === 'Evaluating AI Agents')
-    .map((theme) => ({
-      title: theme.title,
-      description: theme.description,
-      tags: theme.tags,
-      href: theme.caseStudy ? `/work/${theme.caseStudy}` : undefined,
-      linkLabel: theme.caseStudy ? `See ${caseTitle(theme.caseStudy)}` : undefined,
-      repoUrl: undefined,
-      metric: undefined,
-    })),
+  {
+    kind: 'publication' as const,
+    title: brainNet.title,
+    description: brainNet.description,
+    tags: ['VGG16', 'VGG19', 'Transfer learning'],
+    href: brainNet.href,
+    repoUrl: undefined,
+    manuscript: false,
+    metric: brainNet.metric,
+    venue: `${brainNet.venue} · ${brainNet.citation} · ${brainNet.date} · ${brainNet.authors.join(', ')}`,
+  },
 ]
 export { researchNote }
 
@@ -128,8 +137,13 @@ export const moreProjects = projects.map((project) => {
 
 export const otherRepos = uncuratedRepos([
   ...projects.map((project) => project.repo),
-  ...caseStudies.map((study) => study.repo),
-]).map((repo) => ({ name: repo.name, description: repo.description, language: repo.language, href: repo.url }))
+  ...caseStudies.flatMap((study) => (study.repo ? [study.repo] : [])),
+]).map((repo) => ({
+  name: repo.name,
+  description: repo.description,
+  language: repo.language,
+  href: repo.url,
+}))
 
 export { skills, education, certifications, codingProfiles }
 

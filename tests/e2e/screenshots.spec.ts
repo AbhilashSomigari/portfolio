@@ -3,7 +3,7 @@ import { test } from '@playwright/test'
 // Full-page screenshots for human review (not pixel assertions). Run with:
 //   SCREENSHOTS=1 npx playwright test screenshots --project=chromium
 const WIDTHS = [390, 768, 1440]
-const PAGES = ['/', '/work', '/work/rootline', '/work/evalforge', '/work/fast-when-certain', '/work/goes-cloud-forecasting', '/work/explainable-detection', '/404']
+const PAGES = ['/', '/work', '/work/rootline', '/work/evalforge', '/work/fast-when-certain', '/work/goes-cloud-forecasting', '/work/explainable-detection', '/work/surgical-video-analysis', '/404']
 
 test.skip(!process.env.SCREENSHOTS, 'set SCREENSHOTS=1 to capture review screenshots')
 

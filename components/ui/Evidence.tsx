@@ -89,7 +89,7 @@ export function Evidence({
         {context ? <p>{context}</p> : null}
         <ul className="space-y-1">
           {sources.map((source) => (
-            <li key={source.href + source.label}>
+            <li key={(source.href ?? '') + source.label}>
               <SourceLink source={source} className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent" />
             </li>
           ))}

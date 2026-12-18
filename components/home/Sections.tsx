@@ -19,49 +19,49 @@ import { Chip, Section } from './Section'
 
 export function Research() {
   return (
-    <Section
-      id="research"
-      index={3}
-      eyebrow={sectionCopy.research.eyebrow}
-      tagline={sectionCopy.research.tagline}
-      lead={researchNote}
-    >
+    <Section id="research" index={3} eyebrow={sectionCopy.research.eyebrow} tagline={sectionCopy.research.tagline} lead={researchNote}>
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {research.map((item, i) => (
           <li key={item.title} className="min-w-0">
             <article className={cn('panel flex h-full flex-col p-6', i === 0 && 'md:bg-accent-soft md:border-accent/25')}>
-              <p className="label">{i === 0 ? 'Research · case study' : 'Research thread'}</p>
+              <p className="flex flex-wrap items-center gap-2">
+                <span className="label">{item.kind === 'publication' ? 'Publication · B.Tech project' : 'Research · case study'}</span>
+                {item.manuscript ? <Chip tone="accent">Manuscript in preparation</Chip> : null}
+              </p>
               <h3 className="mt-3 text-[1.25rem] font-semibold leading-snug tracking-[-0.02em]">{item.title}</h3>
+              {item.venue ? <p className="mt-2 text-[0.82rem] leading-snug text-fg-3">{item.venue}</p> : null}
               <p className="mt-3 flex-1 text-pretty text-[0.95rem] leading-relaxed text-fg-2">{item.description}</p>
-              {item.metric ? (
-                <div className="mt-5 border-t border-line pt-4">
-                  <p className="flex items-baseline gap-2">
-                    <span className="text-[1.9rem] font-semibold leading-none tracking-[-0.04em]">{item.metric.value}</span>
-                    <span className="text-[0.85rem] text-fg-2">{item.metric.label}</span>
-                  </p>
-                  <Evidence context={item.metric.context} sources={[item.metric.source]} className="mt-2" />
-                </div>
-              ) : null}
+              <div className="mt-5 border-t border-line pt-4">
+                <p className="flex items-baseline gap-2">
+                  <span className="text-[1.9rem] font-semibold leading-none tracking-[-0.04em]">{item.metric.value}</span>
+                  <span className="text-[0.85rem] text-fg-2">{item.metric.label}</span>
+                </p>
+                <Evidence context={item.metric.context} sources={[item.metric.source]} className="mt-2" />
+              </div>
               <div className="mt-5 flex flex-wrap gap-1.5">
                 {item.tags.map((tag) => (
                   <Chip key={tag}>{tag}</Chip>
                 ))}
               </div>
-              {item.href || item.repoUrl ? (
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  {item.href ? (
-                    <Link href={item.href} className="group inline-flex items-center gap-1 text-[0.85rem] font-medium text-accent">
-                      {item.linkLabel}
-                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                    </Link>
-                  ) : null}
-                  {item.repoUrl ? (
-                    <IconLink href={item.repoUrl} icon="github">
-                      Code<span className="sr-only"> for {item.title} on GitHub</span>
-                    </IconLink>
-                  ) : null}
-                </div>
-              ) : null}
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                {item.kind === 'publication' ? (
+                  <Ext href={item.href} className="text-[0.85rem] font-medium text-accent">
+                    Read the paper
+                  </Ext>
+                ) : (
+                  <Link href={item.href} className="group inline-flex items-center gap-1 text-[0.85rem] font-medium text-accent">
+                    Read the case study
+                    <span className="sr-only">: {item.title}</span>
+                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </Link>
+                )}
+                {item.repoUrl ? (
+                  <IconLink href={item.repoUrl} icon="github">
+                    Code
+                    <span className="sr-only"> for {item.title} on GitHub</span>
+                  </IconLink>
+                ) : null}
+              </div>
             </article>
           </li>
         ))}
@@ -97,7 +97,8 @@ export function MoreProjects() {
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <IconLink href={project.href} icon="github">
-                  Code<span className="sr-only"> for {project.name} on GitHub</span>
+                  Code
+                  <span className="sr-only"> for {project.name} on GitHub</span>
                 </IconLink>
                 {project.demo ? (
                   <Ext href={project.demo} className="text-[0.85rem] font-medium text-accent">
@@ -249,18 +250,20 @@ export function Contact() {
           <wbr />@{domain}
         </a>
         <ul className="mt-8 flex flex-wrap gap-2">
-          {contacts.filter((contact) => contact.kind !== 'email').map((contact) => (
-            <li key={contact.kind}>
-              <a
-                href={contact.href}
-                {...(contact.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-bg px-4 text-sm font-medium transition-colors hover:border-line-strong hover:bg-surface-2"
-              >
-                <ContactIcon kind={contact.kind} />
-                {contact.label}
-              </a>
-            </li>
-          ))}
+          {contacts
+            .filter((contact) => contact.kind !== 'email')
+            .map((contact) => (
+              <li key={contact.kind}>
+                <a
+                  href={contact.href}
+                  {...(contact.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-bg px-4 text-sm font-medium transition-colors hover:border-line-strong hover:bg-surface-2"
+                >
+                  <ContactIcon kind={contact.kind} />
+                  {contact.label}
+                </a>
+              </li>
+            ))}
         </ul>
         <p className="mt-6 text-[0.85rem] text-fg-3">Based in {person.location} (UTC−5).</p>
       </div>

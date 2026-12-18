@@ -12,7 +12,7 @@ export function Experience() {
       index={2}
       eyebrow={sectionCopy.experience.eyebrow}
       tagline={sectionCopy.experience.tagline}
-      lead="Graduate research, teaching, an industry internship and mentoring, from 2023 to now. Every result below is from my résumé."
+      lead="Graduate research, teaching and an industry internship, from 2024 to now. Every result below is from my résumé."
     >
       <InView className="relative">
         {/* The rail draws itself down the page the first time it scrolls in. */}
@@ -74,14 +74,19 @@ export function Experience() {
                   {role.tech.map((tech) => (
                     <Chip key={tech}>{tech}</Chip>
                   ))}
-                  {role.caseStudy ? (
-                    <Link
-                      href={`/work/${role.caseStudy}`}
-                      className="group ml-auto inline-flex items-center gap-1 text-[0.85rem] font-medium text-accent"
-                    >
-                      Related case study<span className="sr-only">: {role.caseStudyTitle}</span>
-                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                    </Link>
+                  {role.caseStudies.length > 0 ? (
+                    <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
+                      {role.caseStudies.map((study) => (
+                        <Link
+                          key={study.slug}
+                          href={`/work/${study.slug}`}
+                          className="group inline-flex items-center gap-1 text-[0.85rem] font-medium text-accent"
+                        >
+                          {study.title}
+                          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                        </Link>
+                      ))}
+                    </span>
                   ) : null}
                 </div>
               </article>
