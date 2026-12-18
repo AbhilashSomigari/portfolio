@@ -49,11 +49,6 @@ export interface ExperienceEntry {
   caseStudy?: string
 }
 
-export interface ArchitectureStep {
-  label: string
-  detail?: string
-}
-
 /** Compact project card (projects without a full case study). */
 export interface Project {
   slug: string

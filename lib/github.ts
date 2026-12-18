@@ -34,7 +34,7 @@ const data = snapshot as Snapshot
  * "More on GitHub" list (tutorials, trivial labs). They still sync, and
  * can still be curated in content/projects.ts if that ever changes.
  */
-export const HIDDEN_REPOS = new Set(['todo-app', 'intro-to-ros2'])
+const HIDDEN_REPOS = new Set(['todo-app', 'intro-to-ros2'])
 
 const byName = new Map(data.repos.map((repo) => [repo.name, repo]))
 

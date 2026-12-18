@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/site'
 
-export function Tag({ children, accent = false }: { children: ReactNode; accent?: boolean }) {
+function Tag({ children, accent = false }: { children: ReactNode; accent?: boolean }) {
   return (
     <span
       className={cn(

@@ -1,5 +1,5 @@
 import type { Project } from './types.ts'
-import { RESUME, repoFile } from './sources.ts'
+import { RESUME } from './sources.ts'
 
 // Compact project cards: work without a full case study (those live in
 // content/case-studies/). Array order is display order. Live metadata
@@ -97,6 +97,3 @@ export const projects: Project[] = [
     stack: ['JavaScript', 'SVG', 'Web Animations API'],
   },
 ]
-
-/** Source for the Citewise card's README-level claims. */
-export const citewiseReadme = repoFile('citewise', 'README.md', 'Citewise README')
