@@ -58,6 +58,7 @@ test('normalizeRepo treats blank descriptions and NOASSERTION licenses as missin
 test('the profile and site repos are excluded (prevents a self-triggering sync loop)', () => {
   assert.ok(isStructuralRepo('AbhilashSomigari', USER))
   assert.ok(isStructuralRepo('abhilashsomigari.github.io', USER))
+  assert.ok(isStructuralRepo('portfolio', USER))
   assert.ok(!isStructuralRepo('rootline', USER))
 })
 

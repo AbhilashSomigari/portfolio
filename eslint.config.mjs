@@ -9,7 +9,6 @@ export default defineConfig([
     '.next/**',
     'out/**',
     'build/**',
-    'redirect-site/**',
     'playwright-report/**',
     'test-results/**',
     'next-env.d.ts',

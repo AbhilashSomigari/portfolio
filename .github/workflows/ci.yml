@@ -34,7 +34,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - name: Unit tests (sync script, redirect site, content integrity)
+      - name: Unit tests (sync script, content integrity)
         run: npm test
       - run: npm run build
 

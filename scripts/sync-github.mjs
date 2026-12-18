@@ -34,13 +34,18 @@ const MAX_ATTEMPTS = 3
 
 // --- Pure helpers (exported for tests) ------------------------------------
 
-/** Repos that are structural, not projects. Excluding the site's own repo
- *  also matters for correctness: its pushed_at changes on every snapshot
+/** This site's own repository (renamed from <user>.github.io, which now only
+ *  holds the redirect to Vercel). */
+export const SITE_REPO = 'portfolio'
+
+/** Repos that are structural, not projects: the profile README repo, the
+ *  github.io redirect repo, and this site's repo. Excluding the site's own
+ *  repo also matters for correctness: its pushed_at changes on every snapshot
  *  commit, which would otherwise make every sync "change" forever. */
 export function isStructuralRepo(name, user) {
   const n = name.toLowerCase()
   const u = user.toLowerCase()
-  return n === u || n === `${u}.github.io`
+  return n === u || n === `${u}.github.io` || n === SITE_REPO
 }
 
 export function normalizeRepo(raw, user) {

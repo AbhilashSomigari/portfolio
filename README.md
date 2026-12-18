@@ -5,7 +5,9 @@ to the file it came from: a repo README, a committed results file, or the
 résumé.
 
 - **Site:** deployed on Vercel (production = `main`). The old
-  `abhilashsomigari.github.io` URL redirects there, keeping the path and `#hash`.
+  `abhilashsomigari.github.io` address is served by the separate
+  [AbhilashSomigari.github.io](https://github.com/AbhilashSomigari/AbhilashSomigari.github.io)
+  repo, which redirects here keeping the path and `#hash`.
 - **Stack:** Next.js (App Router, fully static), React, TypeScript (strict),
   Tailwind CSS v4, Motion, Lucide. No backend, no database.
 
@@ -18,7 +20,7 @@ npm run build        # production build; every route is prerendered
 npm start            # serve the production build
 npm run lint         # ESLint
 npm run typecheck    # tsc --noEmit
-npm test             # unit tests: GitHub sync, redirect site, content integrity
+npm test             # unit tests: GitHub sync, content integrity
 npm run test:e2e     # Playwright (needs `npm run build` first)
 npm run check        # lint + typecheck + unit tests + build
 npm run sync         # refresh the GitHub snapshot (GITHUB_TOKEN=$(gh auth token) avoids rate limits)
@@ -42,7 +44,7 @@ content/                 ALL site copy and data (edit here, not in components)
   case-studies/*.ts      one file per case study
   generated/github.json  written by `npm run sync`; never hand-edit
 lib/                     GitHub snapshot accessors, theme, site URL, hooks
-scripts/                 sync-github.mjs, redirect-site.mjs (+ tests)
+scripts/                 sync-github.mjs (+ test)
 tests/unit/              content integrity tests
 tests/e2e/               Playwright: smoke, interactions, axe accessibility, screenshots
 ```
@@ -105,16 +107,16 @@ GitHub REST API ──► scripts/sync-github.mjs ──► content/generated/gi
 | Vercel (GitHub app) | every push / PR | production from `main`, preview deploys for branches and PRs |
 | `ci.yml` | push to `main`/`next`, PRs | lint, typecheck, unit tests, build, Playwright (Chromium, WebKit, mobile) with axe |
 | `sync.yml` | daily, manual | GitHub metadata refresh (above) |
-| `pages-redirect.yml` | changes to the redirect script, manual | publishes the redirect site to GitHub Pages |
 
 One-time setup:
 
 1. **Vercel:** import the repository (framework is detected as Next.js; no
    settings needed). Set `NEXT_PUBLIC_SITE_URL` to the production URL (see
    `.env.example`). If unset, `VERCEL_PROJECT_PRODUCTION_URL` is used.
-2. **GitHub repository variable `SITE_URL`:** the same URL. The Pages
-   redirect refuses to build without it.
-3. **Optional secret `VERCEL_DEPLOY_HOOK`:** only if Vercel does not deploy the
-   bot's snapshot commits.
-4. GitHub Pages must stay on Actions deployment:
-   `gh api repos/AbhilashSomigari/AbhilashSomigari.github.io/pages -q .build_type` must print `workflow`.
+2. **Old address:** in the `AbhilashSomigari.github.io` repo, set the
+   repository variable `SITE_URL` to the same URL and run its *Deploy GitHub
+   Pages* workflow. Until then it serves the previous site build.
+3. **Optional secret `VERCEL_DEPLOY_HOOK`** (this repo): only if Vercel does
+   not deploy the bot's snapshot commits.
+
+This repo has no GitHub Pages site of its own.
