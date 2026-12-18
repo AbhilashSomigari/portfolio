@@ -219,6 +219,13 @@ test.describe('home', () => {
     await expect(page.locator('#experience')).not.toContainText('Smart Interviews')
   })
 
+  test('contact lists email and phone', async ({ page }) => {
+    await page.goto('/')
+    const contact = page.locator('#contact')
+    await expect(contact.getByRole('link', { name: 'abhilashreddysomigari@gmail.com' })).toHaveAttribute('href', 'mailto:abhilashreddysomigari@gmail.com')
+    await expect(contact.getByRole('link', { name: '+1 (681) 209-1760' })).toHaveAttribute('href', 'tel:+16812091760')
+  })
+
   test('no page scrolls sideways', async ({ page }) => {
     for (const route of ROUTES) {
       await page.goto(route)

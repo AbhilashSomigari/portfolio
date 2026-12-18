@@ -7,6 +7,9 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/abhilashreddysomigari',
   linkedinHandle: 'abhilashreddysomigari',
   email: 'abhilashreddysomigari@gmail.com',
+  // Same number as on the résumé; added to the site at the user's request.
+  phone: '+16812091760',
+  phoneDisplay: '+1 (681) 209-1760',
   // public/resume.pdf, with a content hash (set in next.config.ts) appended
   // so a replaced PDF is never served from a stale browser or CDN cache.
   resume: `/resume.pdf?v=${process.env.NEXT_PUBLIC_RESUME_VERSION ?? 'dev'}`,

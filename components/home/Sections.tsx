@@ -1,11 +1,12 @@
 import Link from 'next/link'
-import { ArrowRight, BadgeCheck, Cloud, Code2, Cpu, GraduationCap, Server, Sparkles, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Cloud, Code2, Cpu, GraduationCap, Phone, Server, Sparkles, type LucideIcon } from 'lucide-react'
 import {
   certifications,
   codingProfiles,
   contacts,
   education,
   email,
+  phone,
   moreProjects,
   person,
   research,
@@ -241,13 +242,20 @@ export function Contact() {
   return (
     <Section id="contact" index={7} eyebrow={sectionCopy.contact.eyebrow} tagline={sectionCopy.contact.tagline}>
       <div className="panel relative overflow-hidden p-6 sm:p-10">
-        <p className="text-[0.95rem] text-fg-2">{person.availability}. The quickest way to reach me:</p>
+        <p className="text-[0.95rem] text-fg-2">{person.availability}. The quickest ways to reach me:</p>
         <a
           href={`mailto:${email}`}
           className="mt-3 block text-[clamp(1.35rem,4.6vw,3rem)] font-semibold leading-tight tracking-[-0.035em] transition-colors hover:text-accent"
         >
           {user}
           <wbr />@{domain}
+        </a>
+        <a
+          href={phone.href}
+          className="mt-3 inline-flex items-center gap-2 text-[clamp(1.05rem,2.4vw,1.4rem)] font-medium tracking-[-0.015em] text-fg-2 transition-colors hover:text-accent"
+        >
+          <Phone className="size-[0.9em]" aria-hidden="true" />
+          {phone.label}
         </a>
         <ul className="mt-8 flex flex-wrap gap-2">
           {contacts

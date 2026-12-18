@@ -36,6 +36,7 @@ export const contacts = [
 ] as const
 
 export const email = links.email
+export const phone = { href: `tel:${links.phone}`, label: links.phoneDisplay }
 
 /** Home-page numbers: the sourced ones from content, plus the live repo count. */
 export const stats: Stat[] = [
