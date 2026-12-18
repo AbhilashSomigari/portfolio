@@ -172,4 +172,6 @@ export interface Certification {
   name: string
   issuer: string
   date?: string
+  /** Public verification page for the credential. */
+  href?: string
 }

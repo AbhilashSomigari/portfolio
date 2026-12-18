@@ -13,3 +13,11 @@ export const links = {
   resumeFileName: 'Abhilash-Reddy-Somigari-Resume.pdf',
   location: 'Morgantown, WV',
 } as const
+
+/** Competitive-programming profiles, as listed on the GitHub profile README. */
+export const codingProfiles = [
+  { label: 'LeetCode', href: 'https://leetcode.com/u/ab_reddy27/' },
+  { label: 'Codeforces', href: 'https://codeforces.com/profile/ab_reddy27' },
+  { label: 'CodeChef', href: 'https://www.codechef.com/users/ab_reddy27' },
+  { label: 'HackerRank', href: 'https://www.hackerrank.com/profile/abhilashreddy027' },
+] as const

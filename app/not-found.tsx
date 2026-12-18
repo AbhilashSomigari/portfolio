@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import { Container } from '@/components/ui/Container'
 import { ButtonLink } from '@/components/ui/Button'
+import { SiteShell } from '@/components/layout/SiteShell'
 
 export const metadata: Metadata = { title: 'Page not found', robots: { index: false } }
 
 export default function NotFound() {
   return (
+    <SiteShell>
     <section aria-labelledby="nf-title" className="pb-16 pt-40">
       <Container>
         <p className="eyebrow">404</p>
@@ -23,5 +25,6 @@ export default function NotFound() {
         </div>
       </Container>
     </section>
+    </SiteShell>
   )
 }

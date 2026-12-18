@@ -27,6 +27,31 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Design-direction tokens (redesign previews). Utilities such as bg-p-bg,
+   text-p-accent and font-p-display resolve to variables that each direction
+   sets on its root element (designs/<name>/tokens.css). */
+@theme inline {
+  --color-p-bg: var(--p-bg);
+  --color-p-surface: var(--p-surface);
+  --color-p-surface-2: var(--p-surface-2);
+  --color-p-line: var(--p-line);
+  --color-p-line-strong: var(--p-line-strong);
+  --color-p-text: var(--p-text);
+  --color-p-text-2: var(--p-text-2);
+  --color-p-text-3: var(--p-text-3);
+  --color-p-accent: var(--p-accent);
+  --color-p-accent-ink: var(--p-accent-ink);
+  --color-p-accent-soft: var(--p-accent-soft);
+  --color-p-good: var(--p-good);
+  --color-p-warn: var(--p-warn);
+  --color-p-bad: var(--p-bad);
+  --font-p-display: var(--p-font-display);
+  --font-p-body: var(--p-font-body);
+  --font-p-mono: var(--p-font-mono);
+  --radius-p: var(--p-radius);
+  --radius-p-lg: var(--p-radius-lg);
+}
+
 :root {
   --grid-line: rgba(255, 255, 255, 0.04);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.035) inset;

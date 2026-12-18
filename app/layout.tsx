@@ -3,12 +3,8 @@ import type { ReactNode } from 'react'
 import { Geist, Geist_Mono, Newsreader } from 'next/font/google'
 import { links } from '@/content/links'
 import { profile } from '@/content/profile'
-import { caseStudies } from '@/content/case-studies'
 import { SITE_URL } from '@/lib/site'
 import { THEME_COLORS, THEME_INIT_SCRIPT } from '@/lib/theme'
-import { SiteHeader } from '@/components/layout/SiteHeader'
-import { SiteFooter } from '@/components/layout/SiteFooter'
-import { CommandPalette } from '@/components/layout/CommandPalette'
 import './globals.css'
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' })
@@ -115,27 +111,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
-      <body className="min-h-dvh">
-        <a
-          href="#main"
-          className="sr-only z-[60] rounded-full bg-text px-4 py-2 text-sm text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
-        >
-          Skip to content
-        </a>
-          <SiteHeader />
-          <main id="main" tabIndex={-1} className="outline-none">
-            {children}
-          </main>
-          <SiteFooter />
-          <CommandPalette
-            caseStudies={caseStudies.map((study) => ({
-              slug: study.slug,
-              title: study.title,
-              kicker: study.kicker,
-              keywords: `${study.tags.join(' ')} ${study.stack.join(' ')}`,
-            }))}
-          />
-      </body>
+      <body className="min-h-dvh">{children}</body>
     </html>
   )
 }

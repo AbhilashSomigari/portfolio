@@ -5,14 +5,20 @@ import { fastWhenCertain } from './fast-when-certain.ts'
 import { explainableDetection } from './explainable-detection.ts'
 import { goesCloudForecasting } from './goes-cloud-forecasting.ts'
 
-/** Display order. The first entry is the featured case study on the home page. */
+/** Display order: the four main projects first, then research. */
 export const caseStudies: CaseStudy[] = [
   rootline,
   evalforge,
   fastWhenCertain,
-  explainableDetection,
   goesCloudForecasting,
+  explainableDetection,
 ]
+
+/** Main projects, shown first on the home page. */
+export const featured: CaseStudy[] = [rootline, evalforge, fastWhenCertain, goesCloudForecasting]
+
+/** Case studies presented under Research rather than as main projects. */
+export const researchCaseStudies: CaseStudy[] = [explainableDetection]
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
   return caseStudies.find((study) => study.slug === slug)

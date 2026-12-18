@@ -1,65 +1,44 @@
 import type { SkillGroup } from './types.ts'
 
-// Source: public/resume.pdf skills section, cross-checked against the repos.
-// Ordered so the most role-relevant groups come first.
+// Source: public/resume.pdf skills section (same five groups, same order).
 export const skills: SkillGroup[] = [
   {
-    category: 'Generative AI & Agents',
+    category: 'Generative AI',
     skills: [
+      'LLMs',
+      'Prompt Engineering',
+      'RAG',
+      'AI Agents',
       'LangGraph',
       'LangChain',
-      'RAG',
       'MCP',
-      'OpenAI & Anthropic APIs',
-      'Ollama',
       'Embeddings',
-      'Prompt engineering',
       'LLM Evaluation',
     ],
   },
   {
-    category: 'Machine Learning',
+    category: 'ML & Robotics',
     skills: [
+      'Machine Learning',
+      'Deep Learning',
+      'Computer Vision',
+      'NLP',
       'PyTorch',
       'TensorFlow',
       'scikit-learn',
-      'Computer Vision',
-      'NLP',
-      'OpenCV',
-      'YOLOv5',
-      'SAM',
+      'ROS 2',
     ],
   },
   {
     category: 'Languages',
-    skills: ['Python', 'TypeScript', 'JavaScript', 'Java', 'C++', 'SQL'],
+    skills: ['Python', 'Java', 'C++', 'JavaScript', 'TypeScript', 'SQL'],
   },
   {
-    category: 'Backend & Data',
-    skills: ['FastAPI', 'Flask', 'REST APIs', 'PostgreSQL', 'pgvector', 'Chroma', 'Pandas'],
-  },
-  {
-    category: 'Robotics',
-    skills: ['ROS 2', 'Particle filters', 'Pure pursuit', 'F1TENTH'],
-  },
-  {
-    category: 'Frontend',
-    skills: ['React', 'Next.js', 'Tailwind CSS'],
+    category: 'Backend & Databases',
+    skills: ['FastAPI', 'Flask', 'REST APIs', 'OpenAI & Anthropic APIs', 'React', 'Next.js', 'PostgreSQL', 'pgvector'],
   },
   {
     category: 'Cloud & Tools',
-    skills: [
-      'Docker',
-      'Kubernetes',
-      'Terraform',
-      'AWS',
-      'Azure',
-      'GCP',
-      'GitHub Actions',
-      'OpenTelemetry',
-      'Linux',
-      'Claude Code',
-      'Cursor',
-    ],
+    skills: ['AWS', 'Azure', 'GCP', 'Docker', 'Kubernetes', 'Terraform', 'CI/CD', 'Linux', 'Claude Code', 'Cursor'],
   },
 ]

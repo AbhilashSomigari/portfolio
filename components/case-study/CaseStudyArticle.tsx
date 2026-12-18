@@ -1,9 +1,9 @@
-import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, Play } from 'lucide-react'
-import { caseStudies, getCaseStudy, nextCaseStudy } from '@/content/case-studies'
+import type { CaseStudy } from '@/content/types'
+import { nextCaseStudy } from '@/content/case-studies'
 import { links } from '@/content/links'
 import { SITE_URL } from '@/lib/site'
 import { Container } from '@/components/ui/Container'
@@ -17,27 +17,6 @@ import { ResultsTable } from '@/components/case-study/ResultsTable'
 import { SourceLink } from '@/components/case-study/SourceLink'
 import { ConfidenceSpeed } from '@/components/instruments/ConfidenceSpeed'
 
-export const dynamicParams = false
-
-export function generateStaticParams() {
-  return caseStudies.map((study) => ({ slug: study.slug }))
-}
-
-type Props = { params: Promise<{ slug: string }> }
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const study = getCaseStudy((await params).slug)
-  if (!study) return {}
-  const url = `/work/${study.slug}`
-  return {
-    title: `${study.title}: case study`,
-    description: study.oneLiner,
-    alternates: { canonical: url },
-    openGraph: { type: 'article', title: `${study.title} · ${links.shortName}`, description: study.oneLiner, url },
-    twitter: { card: 'summary_large_image', title: `${study.title} · ${links.shortName}`, description: study.oneLiner },
-  }
-}
-
 const SECTIONS = [
   { id: 'problem', label: 'Problem' },
   { id: 'architecture', label: 'Architecture' },
@@ -49,13 +28,21 @@ const SECTIONS = [
   { id: 'sources', label: 'Sources' },
 ] as const
 
-export default async function CaseStudyPage({ params }: Props) {
-  const study = getCaseStudy((await params).slug)
-  if (!study) notFound()
+interface Props {
+  study: CaseStudy
+  /** Route prefix for internal links ("" for the site, "/a" for a preview). */
+  basePath?: string
+  /** Replaces the default architecture diagram. */
+  architecture?: ReactNode
+}
+
+/** The full case-study article: header, sticky contents and all sections. */
+export function CaseStudyArticle({ study, basePath = '', architecture }: Props) {
   const next = nextCaseStudy(study.slug)
   const images = study.media?.filter((item) => item.kind === 'image') ?? []
   const videos = study.media?.filter((item) => item.kind === 'video-link') ?? []
-  let figure = 1
+  // Fig. 1 is the architecture diagram; images are numbered after it.
+  let figure = 2
 
   const articleJsonLd = {
     '@context': 'https://schema.org',
@@ -77,7 +64,7 @@ export default async function CaseStudyPage({ params }: Props) {
         <div aria-hidden="true" className="bg-grid pointer-events-none absolute inset-0 -z-10" />
         <Container>
           <Link
-            href="/#work"
+            href={`${basePath}/#work`}
             className="group inline-flex items-center gap-1.5 font-mono text-[0.72rem] text-text-tertiary transition-colors hover:text-text"
           >
             <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
@@ -137,7 +124,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <CaseSection id="architecture" index={2} title="Architecture">
             <Prose paragraphs={[study.architecture.intro]} />
             <div className="mt-8">
-              <ArchitectureDiagram diagram={study.architecture.diagram} figure={figure++} />
+              {architecture ?? <ArchitectureDiagram diagram={study.architecture.diagram} figure={1} />}
             </div>
             {study.instrument === 'confidence-speed' ? (
               <div className="mt-6">
@@ -297,7 +284,7 @@ export default async function CaseStudyPage({ params }: Props) {
       {/* Next case study */}
       <Container className="mt-16">
         <Link
-          href={`/work/${next.slug}`}
+          href={`${basePath}/work/${next.slug}`}
           className="card group flex flex-col gap-4 rounded-3xl p-8 transition-colors hover:border-border-strong sm:flex-row sm:items-end sm:justify-between sm:p-10"
         >
           <span>

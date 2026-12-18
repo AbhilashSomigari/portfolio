@@ -20,19 +20,25 @@ export const education: EducationEntry[] = [
   },
 ]
 
-// Only certifications listed on the résumé. Add a date when one is known.
+// Certifications listed on the résumé; years and verification links from the
+// GitHub profile README.
 export const certifications: Certification[] = [
   {
     name: 'Oracle Agentic AI Certified Foundations Associate',
     issuer: 'Oracle',
+    date: '2026',
+    href: 'https://catalog-education.oracle.com/ords/certview/sharebadge?id=1661EBC4F263E80EBE1FD8C1FD7E4E5256B262640FCCF7CCF8538FAAD9B6838C',
   },
   {
     name: 'RAG and Agentic AI Professional Certificate',
     issuer: 'IBM',
     date: 'Sep 2025',
+    href: 'https://www.coursera.org/account/accomplishments/specialization/FNK3SB94JT4C',
   },
   {
     name: 'Certified Smart Coder',
     issuer: 'Smart Interviews',
+    date: '2023',
+    href: 'https://smartinterviews.in/certificate/07f6d372',
   },
 ]

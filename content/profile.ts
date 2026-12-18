@@ -8,11 +8,12 @@ export const profile = {
   headline: 'I build AI systems, and the evaluation that proves they work.',
   intro:
     'I design tool-using agents, the harnesses that measure them, and the backend and infrastructure that keep them safe in production. I care about baselines, variance and honest caveats as much as accuracy.',
-  education: 'M.S. Computer Science, West Virginia University · Dec 2026',
+  education: 'M.S. Computer Science, West Virginia University · 2026',
+  credential: 'M.S. Computer Science · West Virginia University · 2026',
   location: 'Morgantown, WV',
   availability: 'Open to AI/ML and software engineering roles',
   about: [
-    'I’m a Computer Science master’s student at West Virginia University (GPA 3.70), finishing in December 2026. My work sits where machine learning meets software engineering: LangGraph agents that investigate incidents, an evaluation harness published on PyPI, uncertainty-aware control on a real race car, and research on whether a detector’s explanations are faithful.',
+    'I completed my M.S. in Computer Science at West Virginia University in December 2026 (GPA 3.70). My work sits where machine learning meets software engineering: LangGraph agents that investigate incidents, an evaluation harness published on PyPI, uncertainty-aware control on a real race car, and research on whether a detector’s explanations are faithful.',
     'Across all of it, the habit I bring is measurement. I compare against a baseline, report the range rather than the best run, fix the eval harness before trusting a number, and write down the caveats.',
   ],
 } as const
