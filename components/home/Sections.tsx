@@ -21,9 +21,9 @@ export function Research() {
   return (
     <Section id="research" index={3} eyebrow={sectionCopy.research.eyebrow} tagline={sectionCopy.research.tagline} lead={researchNote}>
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {research.map((item, i) => (
+        {research.map((item) => (
           <li key={item.title} className="min-w-0">
-            <article className={cn('panel flex h-full flex-col p-6', i === 0 && 'md:bg-accent-soft md:border-accent/25')}>
+            <article className="panel flex h-full flex-col p-6">
               <p className="flex flex-wrap items-center gap-2">
                 <span className="label">{item.kind === 'publication' ? 'Publication · B.Tech project' : 'Research · case study'}</span>
                 {item.manuscript ? <Chip tone="accent">Manuscript in preparation</Chip> : null}

@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { goesMae } from '@/lib/portfolio'
 import { cssVar, mulberry32, useCanvasLoop, type FrameInfo } from './useCanvasLoop'
 
 // The GOES-16 set-up in motion: six past infrared frames go into a CNN that
@@ -283,10 +282,11 @@ function createForecast() {
 }
 
 /** GOES-16 nowcasting, explained in one moving picture, with the real numbers under it. */
-export function ForecastStrip() {
+/** `mae` comes from the server (lib/portfolio `goesMae`), so the case-study content stays out of the browser bundle. */
+export function ForecastStrip({ mae }: { mae: { model: string; kelvin: number }[] }) {
   const [draw] = useState(createForecast)
   const canvasRef = useCanvasLoop(draw, { staticTime: 3 })
-  const [persistence, cnn] = goesMae
+  const [persistence, cnn] = mae
   const max = persistence.kelvin
   return (
     <div className="overflow-hidden rounded-card border border-line bg-bg">

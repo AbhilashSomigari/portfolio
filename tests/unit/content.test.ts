@@ -6,6 +6,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { caseStudies } from '../../content/case-studies/index.ts'
 import { projects } from '../../content/projects.ts'
 import { brainNet } from '../../content/research.ts'
+import { heroRuns } from '../../content/hero.ts'
+import { featured } from '../../content/case-studies/index.ts'
 import { experience } from '../../content/experience.ts'
 import { stats } from '../../content/profile.ts'
 import type { Source } from '../../content/types.ts'
@@ -175,5 +177,19 @@ test('experience impacts are numbers stated in the role bullets', () => {
       role.bullets.some((bullet) => bullet.includes(role.impact!.value)),
       `${role.role}: ${role.impact.value} must appear in a bullet`,
     )
+  }
+})
+
+test('the hero console replays each main project once, in display order', () => {
+  assert.deepEqual(
+    heroRuns.map((run) => run.slug),
+    featured.map((study) => study.slug),
+  )
+  for (const run of heroRuns) {
+    assert.ok(run.script.length >= 5, `${run.slug}: script`)
+    // Lines must fit a phone-width console without truncating.
+    for (const line of run.script) assert.ok(line.text.length <= 46, `${run.slug}: "${line.text}" is too long`)
+    // A 12-character label column, then the value.
+    for (const line of run.script) assert.match(line.text, /^.{11} \S/u, `${run.slug}: "${line.text}" label column`)
   }
 })

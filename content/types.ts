@@ -183,6 +183,16 @@ export interface ConsoleLine {
   gap?: boolean
 }
 
+/** One system's run in the hero console. */
+export interface HeroRun {
+  /** Case-study slug the run links to. */
+  slug: string
+  title: string
+  /** Status shown once the run has finished, e.g. "passed". */
+  doneLabel: string
+  script: ConsoleLine[]
+}
+
 export interface SkillGroup {
   category: string
   skills: string[]

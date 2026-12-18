@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { mainProjects, sectionCopy } from '@/lib/portfolio'
+import { goesMae, mainProjects, sectionCopy } from '@/lib/portfolio'
 import { Evidence, IconLink } from '@/components/ui/Evidence'
 import { AgentGraphMini } from '@/components/visuals/AgentGraphMini'
 import { EvalPipeline } from '@/components/visuals/EvalPipeline'
@@ -19,7 +19,7 @@ const VISUALS: Record<string, ReactNode> = {
   ),
   evalforge: <EvalPipeline />,
   'fast-when-certain': <FwcTile />,
-  'goes-cloud-forecasting': <ForecastStrip />,
+  'goes-cloud-forecasting': <ForecastStrip mae={goesMae} />,
 }
 
 // 12-column bento: wide, narrow / narrow, wide.

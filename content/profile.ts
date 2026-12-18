@@ -1,7 +1,7 @@
 // Hero, about and site-wide copy. Positioning: AI/ML engineer with
 // software-engineering rigor (evaluation, reliability, backend/infra depth).
 // Source for every fact: public/resume.pdf and the linked repositories.
-import type { ConsoleLine, Stat } from './types.ts'
+import type { Stat } from './types.ts'
 import { RESUME, repoFile, repoRoot } from './sources.ts'
 import { brainNet } from './research.ts'
 import { caseStudies } from './case-studies/index.ts'
@@ -21,29 +21,6 @@ export const profile = {
     'Across all of it, the habit I bring is measurement. I compare against a baseline, report the range rather than the best run, fix the eval harness before trusting a number, and write down the caveats.',
   ],
 } as const
-
-/**
- * The hero console: one Rootline incident, step by step. Every step names
- * something the Rootline README describes (its tools, the payment service's
- * real error log, the decoy change, the at-most-once approval) and the last
- * line is its measured benchmark result.
- */
-export const heroTrace: ConsoleLine[] = [
-  { text: 'alert       checkout · 5xx errors rising', tone: 'warn' },
-  { text: '→ metrics   prometheus · errors by service', tone: 'mid' },
-  { text: '→ logs      payment_processor_error', tone: 'mid' },
-  { text: '→ traces    jaeger · checkout → payment', tone: 'mid' },
-  { text: '→ changes   recent deploys, one is a decoy', tone: 'mid' },
-  { text: 'root cause  payment · availability', tone: 'accent', gap: true },
-  { text: 'fix         proposed, waiting for approval', tone: 'warn' },
-  { text: '✓ approved  by a human · runs at most once', tone: 'good' },
-  { text: '✓ audit     every step recorded', tone: 'good' },
-  {
-    text: 'benchmark   93.3% top-1 vs 30.0% alert-only',
-    tone: 'fg',
-    gap: true,
-  },
-]
 
 /** Home-page numbers. Each one names the files it is counted from. */
 export const stats: Stat[] = [
