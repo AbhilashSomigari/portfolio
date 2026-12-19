@@ -69,7 +69,7 @@ browser ── POST /api/rexon {message, history} ──▶ route (Node, streams
             · topic gate (off-topic → polite redirect, no model call)
   retrieve: BM25 over ~130 chunks built from content/* (+ synonym map, follow-ups)
   answer:   cache hit? ─▶ cached text
-            provider chain (Groq → Mistral → OpenRouter :free) streaming ─▶ text
+            provider chain (Groq → OpenRouter :free) streaming ─▶ text
             no key / quota spent / all providers down ─▶ local extractive answer
 ```
 
@@ -97,8 +97,8 @@ skills, certifications).
 | Provider | Free terms | Verdict |
 | --- | --- | --- |
 | **Groq** | Free plan, no card. gpt-oss-120b / 20b: about 10 requests a minute, 100 a day and 8K tokens a minute each. OpenAI-compatible, fast streaming. | **Primary.** Each model has its own quota, so two models give about 200 answers a day. |
-| **Mistral** (free "Experiment" plan) | Phone-verified, no card. Reported limits are much larger (about 1 request a second). Requests may be used for training, which is acceptable here because only public site text is sent. The plan has to be activated in the console: until then every call returns 402. | **Second.** Most headroom. Never add a payment method to this account. |
-| **OpenRouter** `:free` models | Without purchased credit: 20 requests a minute, 50 a day across all free models. Popular free models are often rate-limited upstream; the NVIDIA Nemotron free models answered reliably when checked. | **Last resort.** The code refuses any model id that doesn't end in `:free`. |
+| **Mistral** (free "Experiment" plan) | Phone-verified, no card. Reported limits are much larger (about 1 request a second). Requests may be used for training, which is acceptable here because only public site text is sent. The plan has to be activated in the console: until then every call returns 402. | **Optional, off by default.** Add `mistral` to `REXON_PROVIDERS` once the plan is active. Never add a payment method to this account. |
+| **OpenRouter** `:free` models | Without purchased credit: 20 requests a minute, 50 a day across all free models. Popular free models are often rate-limited upstream; the NVIDIA Nemotron free models answered reliably when checked. | **Fallback.** The code refuses any model id that doesn't end in `:free`. |
 | Google Gemini | Free tier uses prompts to improve Google's products. Its terms limit serving users in the EEA, UK and Switzerland to paid services. | Supported, off by default. |
 | NVIDIA NIM (build.nvidia.com) | About 40 requests a minute, but the free endpoints are for prototyping and evaluation, not production. | Supported, off by default (fine for local testing). |
 | In-browser model | Tens of MB of weights per visitor. | Not used. Local retrieval is the no-model fallback instead. |
@@ -112,9 +112,9 @@ All variables are server-side only. `.env.example` lists them with comments.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `REXON_PROVIDERS` | `groq,mistral,openrouter` | Order to try providers in (`gemini`, `nvidia` also supported). |
+| `REXON_PROVIDERS` | `groq,openrouter` | Order to try providers in (`mistral`, `gemini`, `nvidia` also supported). |
 | `GROQ_API_KEY`, `GROQ_MODELS` | –, `openai/gpt-oss-120b,openai/gpt-oss-20b` | Groq key and models, tried in order. |
-| `MISTRAL_API_KEY`, `MISTRAL_MODELS` | –, `mistral-medium-latest,mistral-small-latest` | Mistral key and models. |
+| `MISTRAL_API_KEY`, `MISTRAL_MODELS` | –, `mistral-medium-latest,mistral-small-latest` | Mistral key and models (used only if `mistral` is in `REXON_PROVIDERS`). |
 | `OPENROUTER_API_KEY`, `OPENROUTER_MODELS` | –, `nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-super-vl:free,google/gemma-4-31b-it:free` | OpenRouter key and `:free` models. |
 | `GEMINI_API_KEY`, `GEMINI_MODELS`, `NVIDIA_API_KEY`, `NVIDIA_MODELS` | – | Optional providers; need explicit models. |
 | `REXON_DAILY_LLM_LIMIT` | `250` | Model calls per instance per UTC day, then local answers. |

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import Image from 'next/image'
 import Link from 'next/link'
 import { Command, Menu, X } from 'lucide-react'
 import { useActiveSection } from '@/lib/hooks/useActiveSection'
@@ -42,9 +43,15 @@ export function SiteNav() {
         )}
       >
         <Link href="/" className="flex shrink-0 items-center gap-2.5 text-[0.95rem] font-semibold tracking-tight">
-          <span className="grid size-7 place-items-center rounded-lg bg-fg text-[0.7rem] font-bold text-bg" aria-hidden="true">
-            {links.initials}
-          </span>
+          {/* Decorative: the name beside it is the link's accessible text. */}
+          <Image
+            src="/profile.jpg"
+            alt=""
+            width={28}
+            height={28}
+            priority
+            className="size-7 rounded-full object-cover ring-1 ring-line-strong"
+          />
           <span className="hidden sm:inline">{links.name}</span>
           <span className="sm:hidden">Abhilash</span>
         </Link>

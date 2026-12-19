@@ -296,6 +296,12 @@ test('configuration: order, defaults, and paid OpenRouter models refused', () =>
   )
   assert.ok(problems.some((p) => /openai\/gpt-5.*not a :free/.test(p)))
   assert.deepEqual(targets[0].extra, { include_reasoning: false, reasoning_effort: 'low' })
+  // Mistral is opt-in: a key alone doesn't add it to the chain.
+  assert.equal(loadTargets({ MISTRAL_API_KEY: 'k' }).targets.length, 0)
+  assert.deepEqual(
+    loadTargets({ REXON_PROVIDERS: 'groq,mistral', GROQ_API_KEY: 'g', MISTRAL_API_KEY: 'k' }).targets.map((t) => t.provider),
+    ['groq', 'groq', 'mistral', 'mistral'],
+  )
   // Gemini and NVIDIA only run when listed and given models.
   assert.equal(loadTargets({ GEMINI_API_KEY: 'k', NVIDIA_API_KEY: 'k' }).targets.length, 0)
   const nvidia = loadTargets({ REXON_PROVIDERS: 'nvidia', NVIDIA_API_KEY: 'k' })

@@ -75,8 +75,12 @@ export const PROVIDERS: Record<string, ProviderSpec> = {
   },
 }
 
-/** Groq is fastest; Mistral has the most headroom; OpenRouter's free pool is smallest. */
-export const DEFAULT_ORDER = ['groq', 'mistral', 'openrouter']
+/**
+ * Groq is fastest; OpenRouter's free pool backs it up. Mistral, Gemini and NVIDIA
+ * run only when listed in REXON_PROVIDERS (Mistral's free plan must be activated
+ * in its console first, or every call returns 402).
+ */
+export const DEFAULT_ORDER = ['groq', 'openrouter']
 
 const list = (value: string | undefined) =>
   (value ?? '')
