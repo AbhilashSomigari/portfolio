@@ -3,8 +3,9 @@ import { caseStudies } from '@/content/case-studies'
 import { SiteNav } from '@/components/layout/SiteNav'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { CommandPalette } from '@/components/layout/CommandPalette'
+import { RexonLauncher } from '@/components/rexon/RexonLauncher'
 
-/** Header, main landmark, footer and ⌘K palette for the site pages. */
+/** Header, main landmark, footer, ⌘K palette and RexoN for the site pages. */
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <>
@@ -27,6 +28,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           keywords: `${study.tags.join(' ')} ${study.stack.join(' ')}`,
         }))}
       />
+      <RexonLauncher />
     </>
   )
 }

@@ -32,3 +32,22 @@ for (const theme of ['dark', 'light'] as const) {
     }
   }
 }
+
+// RexoN: the launcher, and the panel after one answer, per theme and width.
+for (const theme of ['dark', 'light'] as const) {
+  for (const width of [390, 1440]) {
+    test(`${theme} ${width}px rexon`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: 'reduce' })
+      const page = await context.newPage()
+      await page.goto('/', { waitUntil: 'networkidle' })
+      await page.screenshot({ path: `test-results/screens/${theme}-${width}-rexon-launcher.png` })
+      await page.getByRole('button', { name: 'Ask RexoN' }).click()
+      await page.getByRole('dialog', { name: 'RexoN' }).waitFor()
+      await page.screenshot({ path: `test-results/screens/${theme}-${width}-rexon-empty.png` })
+      await page.getByRole('button', { name: 'What is Rootline?' }).click()
+      await page.getByRole('list', { name: 'Follow-up questions' }).waitFor()
+      await page.screenshot({ path: `test-results/screens/${theme}-${width}-rexon-answer.png` })
+      await context.close()
+    })
+  }
+}

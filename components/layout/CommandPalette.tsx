@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
-import { ArrowRight, Copy, CornerDownLeft, FileText, Hash, Moon, Search } from 'lucide-react'
+import { ArrowRight, Copy, CornerDownLeft, FileText, Hash, MessageCircle, Moon, Search } from 'lucide-react'
 import { links } from '@/content/links'
 import { SECTIONS } from '@/lib/site'
 import { toggleTheme } from '@/lib/theme'
 import { GitHubIcon, LinkedInIcon } from '@/components/ui/BrandIcons'
-import { OPEN_PALETTE_EVENT } from './events'
+import { OPEN_PALETTE_EVENT, OPEN_REXON_EVENT } from './events'
 
 interface Item {
   id: string
@@ -121,6 +121,18 @@ export function CommandPalette({ caseStudies }: { caseStudies: PaletteCaseStudy[
         run: () => {
           close()
           router.push('/work')
+        },
+      },
+      {
+        id: 'ask-rexon',
+        group: 'Actions',
+        label: 'Ask RexoN',
+        hint: 'Chat about Abhilash’s work',
+        keywords: 'chat assistant bot ai question ask rexon',
+        icon: <MessageCircle className="size-4" aria-hidden="true" />,
+        run: () => {
+          close()
+          window.dispatchEvent(new Event(OPEN_REXON_EVENT))
         },
       },
       {

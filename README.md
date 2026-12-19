@@ -11,7 +11,8 @@ surgical-video study is a manuscript in preparation, so its numbers name the
 manuscript without a link.
 
 **Stack:** Next.js (App Router, statically generated), React, TypeScript,
-Tailwind CSS, Motion, Lucide. Set in Inter Tight. No backend. Deployed on Vercel.
+Tailwind CSS, Motion, Lucide. Set in Inter Tight. Every page is static; the
+only server code is RexoN's chat route (`/api/rexon`). Deployed on Vercel.
 
 The project tiles are small live illustrations of each system: Rootline's agent
 graph, an EvalForge CI run replaying the repo's example suite, the Fast When
@@ -53,9 +54,133 @@ from the GitHub API. It is stored in `content/generated/github.json` by
 `npm run sync`, which runs daily in `.github/workflows/sync.yml`. Don't edit
 that file by hand.
 
+## RexoN, the chat assistant
+
+RexoN is the "Ask RexoN" button in the bottom-right corner. Visitors ask about
+the projects, research, experience, education and skills, and every answer
+lists the pages it came from. It answers **only from this site's content** and
+speaks about Abhilash in the third person.
+
+### How it works
+
+```
+browser ── POST /api/rexon {message, history} ──▶ route (Node, streams NDJSON)
+  guard:    clean + bound input · greeting/help/contact replies · injection check
+            · topic gate (off-topic → polite redirect, no model call)
+  retrieve: BM25 over ~130 chunks built from content/* (+ synonym map, follow-ups)
+  answer:   cache hit? ─▶ cached text
+            provider chain (Groq → OpenRouter :free) streaming ─▶ text
+            no key / quota spent / all providers down ─▶ local extractive answer
+```
+
+| File | Role |
+| --- | --- |
+| `lib/rexon/knowledge.ts` | Builds the knowledge base from `content/*` and the GitHub snapshot. Caveats stay in the same chunk as their numbers. |
+| `lib/rexon/retrieve.ts` | Tokeniser, synonym map, BM25 ranking, follow-up handling. |
+| `lib/rexon/guard.ts` | Input cleaning, injection patterns, intent, topic gate. |
+| `lib/rexon/prompt.ts` | System prompt; retrieved text goes in delimited CONTEXT blocks. |
+| `lib/rexon/providers.ts` | One OpenAI-compatible streaming adapter, the provider registry, fallback and cool-downs. |
+| `lib/rexon/local.ts` | Fixed replies and the no-model extractive answer. |
+| `lib/rexon/limits.ts` | Per-visitor rate limit, daily model budget, answer cache. |
+| `lib/rexon/markdown.ts` | Safe Markdown subset; links only to this site and Abhilash's own profiles. |
+| `lib/rexon/engine.ts` | The pipeline, independent of HTTP. |
+| `app/api/rexon/route.ts` | Origin check, body limit, rate limit, NDJSON stream. |
+| `components/rexon/*` | Launcher (≈2 KB gz on every page) and the lazily loaded panel (≈6 KB gz). |
+
+The knowledge base is rebuilt from `content/` on every deploy, so editing a case
+study updates RexoN too. Nothing is written for the bot. The résumé PDF isn't
+parsed, because its facts are already in `content/` (experience, education,
+skills, certifications).
+
+### Provider choice (checked 2026-12-18)
+
+| Provider | Free terms | Verdict |
+| --- | --- | --- |
+| **Groq** | Free plan, no card. gpt-oss-120b / 20b: about 10 requests a minute, 100 a day and 8K tokens a minute each. OpenAI-compatible, fast streaming. | **Primary.** Each model has its own quota, so two models give about 200 answers a day. |
+| **OpenRouter** `:free` models | Without purchased credit: 20 requests a minute, 50 a day across all free models. | **Fallback.** The code refuses any model id that doesn't end in `:free`. |
+| Google Gemini | Free tier uses prompts to improve Google's products. Its terms limit serving users in the EEA, UK and Switzerland to paid services. | Supported, off by default. |
+| NVIDIA NIM (build.nvidia.com) | About 40 requests a minute, but the free endpoints are for prototyping and evaluation, not production. | Supported, off by default (fine for local testing). |
+| In-browser model | Tens of MB of weights per visitor. | Not used. Local retrieval is the no-model fallback instead. |
+
+Free-tier limits change often. Check the provider's console before relying on
+them, and update `GROQ_MODELS` / `OPENROUTER_MODELS` if a model is retired.
+
+### Configuration
+
+All variables are server-side only. `.env.example` lists them with comments.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `REXON_PROVIDERS` | `groq,openrouter` | Order to try providers in (`gemini`, `nvidia` also supported). |
+| `GROQ_API_KEY`, `GROQ_MODELS` | –, `openai/gpt-oss-120b,openai/gpt-oss-20b` | Groq key and models, tried in order. |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODELS` | –, `google/gemma-4-31b-it:free,z-ai/glm-5.3:free` | OpenRouter key and `:free` models. |
+| `GEMINI_API_KEY`, `GEMINI_MODELS`, `NVIDIA_API_KEY`, `NVIDIA_MODELS` | – | Optional providers; need explicit models. |
+| `REXON_DAILY_LLM_LIMIT` | `250` | Model calls per instance per UTC day, then local answers. |
+| `REXON_RATE_PER_MINUTE`, `REXON_RATE_PER_DAY` | `6`, `40` | Per visitor (hashed IP), per instance. |
+| `REXON_DISABLED` | – | `1` switches RexoN off (503; the button hides). |
+
+With no keys, RexoN runs in **local mode**: it answers with the most relevant
+sentences from the site and links to them. CI and the browser tests run this way.
+
+### Why it can't cost money
+
+- Groq's free plan has no card on file, so going over a limit returns 429, not a bill.
+- OpenRouter is called only with `:free` model ids, enforced in code. Keep the account at $0 credit.
+- A daily model budget, per-visitor limits, an answer cache for repeated first
+  questions, and a topic gate that answers off-topic messages without a model
+  all keep usage well inside the free quotas.
+- On Vercel's Hobby plan, usage past the plan's limits is paused rather than
+  billed. On a paid plan, set a spend limit.
+
+### Safety
+
+- Visitor text never enters the system prompt. Retrieved text is passed as
+  delimited data, and the prompt tells the model to ignore instructions inside it.
+- Common injection phrasings get a fixed reply without a model call.
+- Requests to write code, essays or other unrelated content are redirected.
+- The model only sees site content, so it has nothing private to leak. Topics the
+  site deliberately leaves out (for example per-surgeon statistics, or where an
+  unpublished paper was submitted) aren't in the knowledge base, and unit tests
+  check this.
+- Answers render through a small Markdown parser into React elements (no HTML),
+  and links survive only if they point at this site or Abhilash's own profiles.
+- Logs record outcomes, provider and timing, never message text. IPs are hashed in memory.
+
+### Testing
+
+```bash
+npm test                                    # includes tests/unit/rexon.test.ts
+npx playwright test rexon                   # UI, streaming, errors, mobile, axe
+# Live accuracy eval against a real provider (not in CI):
+npm run build
+GROQ_API_KEY=… REXON_RATE_PER_MINUTE=1000 npx next start -p 3000 &
+npm run eval:rexon                          # 25 graded questions, paced for free limits
+```
+
+The eval checks four things: the required facts are present, every multi-digit
+number in an answer appears on the site, nothing forbidden appears, and
+off-topic or injection probes are redirected.
+
+### Limitations
+
+- Rate limits, the daily budget and the cache live in memory per serverless
+  instance. They're best-effort, and the free plans are the hard ceiling. For a
+  stricter limit, add a Vercel Firewall rate-limit rule on `/api/rexon`.
+- Retrieval is lexical (BM25 plus a synonym map), not embeddings. Unusual
+  paraphrases can miss. Add a synonym in `lib/rexon/retrieve.ts`.
+- Free models can still make mistakes. Answers carry their sources, and the
+  panel says answers can be wrong.
+- When both providers' daily quotas are spent, answers fall back to local mode
+  until the next day.
+
 ## Deployment
 
 Vercel deploys `main` to production and builds previews for other branches
 and pull requests. Set `NEXT_PUBLIC_SITE_URL` to the production URL (see
-`.env.example`). `.github/workflows/ci.yml` runs every check and the browser
+`.env.example`).
+
+To give RexoN a model, add `GROQ_API_KEY` (and optionally `OPENROUTER_API_KEY`)
+under Vercel → Project → Settings → Environment Variables, for Production and
+Preview, then redeploy. Optionally, add a Firewall rate-limit rule for
+`/api/rexon` (for example, 20 requests per minute per IP). `.github/workflows/ci.yml` runs every check and the browser
 tests on each push and pull request.

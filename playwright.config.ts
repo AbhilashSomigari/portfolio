@@ -25,5 +25,13 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
+    // RexoN runs in local mode (no provider keys) so answers are deterministic,
+    // and the per-client limit is raised because every test shares one IP.
+    env: {
+      GROQ_API_KEY: '',
+      OPENROUTER_API_KEY: '',
+      REXON_RATE_PER_MINUTE: '1000',
+      REXON_RATE_PER_DAY: '100000',
+    },
   },
 })
