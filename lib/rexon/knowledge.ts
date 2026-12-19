@@ -2,7 +2,7 @@
 // self-contained chunks. Nothing here is written for the bot; every sentence
 // is already on the site, so the bot can only repeat what the site says.
 // Relative .ts imports keep this loadable by `node --test`.
-import { caseStudies } from '../../content/case-studies/index.ts'
+import { caseStudies, featured, researchCaseStudies } from '../../content/case-studies/index.ts'
 import { projects } from '../../content/projects.ts'
 import { experience } from '../../content/experience.ts'
 import { education, certifications } from '../../content/education.ts'
@@ -183,14 +183,15 @@ export function buildKnowledge(otherRepos: RepoSummary[] = []): Chunk[] {
   push({
     id: 'education:all',
     title: 'Education',
-    text: education
+    // The dates alone read as "in progress" to a model; the About copy says it's done.
+    text: `${education
       .map(
         (e) =>
           `${e.degree}, ${e.institution}, ${e.location} (${e.start} – ${e.end})${e.gpa ? `, GPA ${e.gpa}` : ''}${
             e.coursework ? `. Coursework: ${e.coursework.join(', ')}` : ''
           }.`,
       )
-      .join(' '),
+      .join(' ')} He completed his M.S. in Computer Science at West Virginia University in December 2026.`,
     href: '/#about',
     keywords: 'education degree university college school masters ms btech bachelor gpa coursework graduate graduated study',
     topic: 'education',
@@ -228,10 +229,12 @@ export function buildKnowledge(otherRepos: RepoSummary[] = []): Chunk[] {
   push({
     id: 'research:overview',
     title: 'Research',
-    text: `${researchNote} Research projects: ${caseStudies
-      .filter((s) => s.tags.includes('Research'))
-      .map((s) => `${s.title} (${s.kicker})`)
-      .join('; ')}; and the published paper "${brainNet.title}" (${brainNet.date}).`,
+    // Mirrors the site's Research section; the main systems are listed under Work.
+    text: `${researchNote} The Research section covers: ${researchCaseStudies
+      .map((s) => `${s.title} (${s.kicker}): ${s.oneLiner}`)
+      .join(' ')} And the published paper "${brainNet.title}" (${brainNet.venue}, ${brainNet.date}). The main systems (${featured
+      .map((s) => s.title)
+      .join(', ')}) are shown under Work, not Research.`,
     href: '/#research',
     keywords: 'research papers publications investigate academic graduate',
     topic: 'research',

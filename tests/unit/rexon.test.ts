@@ -54,6 +54,19 @@ test('every chunk links to a page on the site and has a unique id', () => {
   }
 })
 
+test('education says the M.S. is complete, and the prompt carries today’s date', () => {
+  const edu = chunks.find((c) => c.id === 'education:all')!
+  assert.match(edu.text, /completed his M\.S\. .*in December 2026/)
+  const messages = buildMessages('q', [], [], new Date(Date.UTC(2026, 11, 19)))
+  assert.match(messages[0].content, /Today's date is December 19, 2026/)
+})
+
+test('the research overview mirrors the site’s Research section', () => {
+  const research = chunks.find((c) => c.id === 'research:overview')!
+  assert.match(research.text, /Research section covers: Explainable/)
+  assert.match(research.text, /shown under Work, not Research/)
+})
+
 test('numbers keep their caveats: every results table chunk carries the caveats', () => {
   for (const chunk of chunks.filter((c) => c.id.includes(':table-'))) {
     assert.match(chunk.text, /Caveats: \S/, chunk.id)
