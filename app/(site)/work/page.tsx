@@ -28,7 +28,7 @@ function CaseCard({ study }: { study: CaseCardData }) {
     <article className="panel flex h-full flex-col p-6 transition-colors hover:border-line-strong">
       <p className="flex flex-wrap items-center gap-2">
         <span className="label">{study.kicker}</span>
-        {study.manuscript ? <Chip tone="accent">Manuscript in preparation</Chip> : null}
+        {study.status ? <Chip tone="accent">{study.status}</Chip> : null}
       </p>
       <h3 className="mt-2 text-[1.45rem] font-semibold leading-tight tracking-[-0.03em]">
         <Link href={`/work/${study.slug}`} className="hover:text-accent">
@@ -89,7 +89,7 @@ export default function WorkPage() {
 
       <section aria-labelledby="research-title" className="mt-16">
         <Heading id="research-title" title="Research" count={researchCaseCards.length} />
-        <ul className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <ul className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {researchCaseCards.map((study) => (
             <li key={study.slug} className="min-w-0">
               <CaseCard study={study} />

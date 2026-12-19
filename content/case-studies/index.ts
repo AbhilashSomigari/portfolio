@@ -5,6 +5,7 @@ import { fastWhenCertain } from './fast-when-certain.ts'
 import { explainableDetection } from './explainable-detection.ts'
 import { goesCloudForecasting } from './goes-cloud-forecasting.ts'
 import { surgicalVideoAnalysis } from './surgical-video-analysis.ts'
+import { gridFaultAttackDiagnosis } from './grid-fault-attack-diagnosis.ts'
 
 /** Display order: the four main projects first, then research. */
 export const caseStudies: CaseStudy[] = [
@@ -14,13 +15,14 @@ export const caseStudies: CaseStudy[] = [
   goesCloudForecasting,
   explainableDetection,
   surgicalVideoAnalysis,
+  gridFaultAttackDiagnosis,
 ]
 
 /** Main projects, shown first on the home page. */
 export const featured: CaseStudy[] = [rootline, evalforge, fastWhenCertain, goesCloudForecasting]
 
 /** Case studies presented under Research rather than as main projects. */
-export const researchCaseStudies: CaseStudy[] = [explainableDetection, surgicalVideoAnalysis]
+export const researchCaseStudies: CaseStudy[] = [explainableDetection, surgicalVideoAnalysis, gridFaultAttackDiagnosis]
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
   return caseStudies.find((study) => study.slug === slug)

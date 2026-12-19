@@ -21,13 +21,13 @@ import { Chip, Section } from './Section'
 export function Research() {
   return (
     <Section id="research" index={3} eyebrow={sectionCopy.research.eyebrow} tagline={sectionCopy.research.tagline} lead={researchNote}>
-      <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {research.map((item) => (
           <li key={item.title} className="min-w-0">
             <article className="panel flex h-full flex-col p-6">
               <p className="flex flex-wrap items-center gap-2">
                 <span className="label">{item.kind === 'publication' ? 'Publication · B.Tech project' : 'Research · case study'}</span>
-                {item.manuscript ? <Chip tone="accent">Manuscript in preparation</Chip> : null}
+                {item.status ? <Chip tone="accent">{item.status}</Chip> : null}
               </p>
               <h3 className="mt-3 text-[1.25rem] font-semibold leading-snug tracking-[-0.02em]">{item.title}</h3>
               {item.venue ? <p className="mt-2 text-[0.82rem] leading-snug text-fg-3">{item.venue}</p> : null}

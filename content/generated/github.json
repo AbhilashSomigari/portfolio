@@ -151,6 +151,24 @@
       "pushedAt": "2026-09-21T05:16:20Z"
     },
     {
+      "id": 1502683133,
+      "name": "grid-fault-attack-diagnosis",
+      "url": "https://github.com/AbhilashSomigari/grid-fault-attack-diagnosis",
+      "description": "Fault or cyber attack? Hierarchical ML diagnosis for a simulated power distribution system",
+      "readmeSummary": null,
+      "homepage": null,
+      "pagesUrl": null,
+      "language": "Jupyter Notebook",
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "license": null,
+      "fork": false,
+      "archived": false,
+      "createdAt": "2026-12-18T23:57:11Z",
+      "pushedAt": "2026-12-18T23:57:18Z"
+    },
+    {
       "id": 1371738240,
       "name": "intro-to-ros2",
       "url": "https://github.com/AbhilashSomigari/intro-to-ros2",

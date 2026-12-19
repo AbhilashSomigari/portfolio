@@ -58,6 +58,12 @@ test('every case study points at a public repository, or is a manuscript', () =>
       continue
     }
     assert.ok(publicRepos.has(study.repo) || snapshot.aliases[study.repo], `${study.slug}: repo ${study.repo} is not public`)
+    if (study.status === 'unpublished') {
+      assert.ok(
+        study.evaluation.caveats.some((caveat) => /not been peer reviewed/.test(caveat)),
+        `${study.slug}: unpublished research must say it hasn't been peer reviewed`,
+      )
+    }
   }
 })
 

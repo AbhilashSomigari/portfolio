@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, Clock, Lightbulb, Play, Target, Wrench } from 'lucide-react'
 import type { CaseStudy } from '@/content/types'
+import { statusLabel } from '@/lib/portfolio'
 import { nextCaseStudy, previousCaseStudy, readingMinutes } from '@/content/case-studies'
 import { links } from '@/content/links'
 import { SITE_URL, cn } from '@/lib/site'
@@ -100,9 +101,9 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
         </p>
 
         <ul className="mt-6 flex flex-wrap gap-2" aria-label="About this project">
-          {study.status === 'manuscript' ? (
+          {statusLabel(study.status) ? (
             <li>
-              <Chip tone="accent">Manuscript in preparation</Chip>
+              <Chip tone="accent">{statusLabel(study.status)}</Chip>
             </li>
           ) : null}
           <li>
@@ -377,8 +378,8 @@ export function CaseStudyArticle({ study }: { study: CaseStudy }) {
             <p className="max-w-[68ch] text-[1rem] leading-relaxed text-fg-2">
               {study.status === 'manuscript' ? (
                 <>
-                  Every number and claim on this page comes from one of these. The manuscript is in preparation, so it isn’t public
-                  yet; the résumé is linked.
+                  Every number and claim on this page comes from one of these. The manuscript is in preparation, so it isn’t public yet; the
+                  résumé is linked.
                 </>
               ) : (
                 <>

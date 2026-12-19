@@ -9,7 +9,7 @@ import { skills } from '@/content/skills'
 import { education, certifications } from '@/content/education'
 import { links, codingProfiles } from '@/content/links'
 import { profile, sectionCopy, stats as contentStats } from '@/content/profile'
-import type { Stat } from '@/content/types'
+import type { CaseStudy, Stat } from '@/content/types'
 import { demoUrl, getRepo, githubProfileUrl, projectRepoCount, repoUrl, uncuratedRepos } from '@/lib/github'
 
 export const person = {
@@ -52,6 +52,13 @@ export const stats: Stat[] = [
 export { sectionCopy }
 
 /** Every case study, for the /work index: main systems first, then research. */
+/** The chip shown on unpublished research. */
+export function statusLabel(status: CaseStudy['status']) {
+  if (status === 'manuscript') return 'Manuscript in preparation'
+  if (status === 'unpublished') return 'Unpublished research'
+  return undefined
+}
+
 const caseCard = (study: (typeof caseStudies)[number]) => ({
   slug: study.slug,
   title: study.title,
@@ -61,7 +68,7 @@ const caseCard = (study: (typeof caseStudies)[number]) => ({
   metric: study.metrics[0],
   repoUrl: study.repo ? repoUrl(study.repo) : undefined,
   linkedinPost: study.linkedinPost,
-  manuscript: study.status === 'manuscript',
+  status: statusLabel(study.status),
 })
 export const systemCaseStudies = featured.map(caseCard)
 export const researchCaseCards = researchCaseStudies.map(caseCard)
@@ -97,7 +104,7 @@ export const roles = experience.map((role) => ({
   impact: role.impact,
 }))
 
-/** Research: the two research case studies, then the B.Tech publication. */
+/** Research: the research case studies, then the B.Tech publication. */
 export const research = [
   ...researchCaseStudies.map((study) => ({
     kind: 'case-study' as const,
@@ -106,7 +113,7 @@ export const research = [
     tags: study.stack.slice(0, 3),
     href: `/work/${study.slug}`,
     repoUrl: study.repo ? repoUrl(study.repo) : undefined,
-    manuscript: study.status === 'manuscript',
+    status: statusLabel(study.status),
     metric: study.metrics[0],
     venue: undefined,
   })),
@@ -117,7 +124,7 @@ export const research = [
     tags: ['VGG16', 'VGG19', 'Transfer learning'],
     href: brainNet.href,
     repoUrl: undefined,
-    manuscript: false,
+    status: undefined,
     metric: brainNet.metric,
     venue: `${brainNet.venue} · ${brainNet.citation} · ${brainNet.date} · ${brainNet.authors.join(', ')}`,
   },

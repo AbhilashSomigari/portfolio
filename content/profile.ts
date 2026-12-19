@@ -35,13 +35,14 @@ export const stats: Stat[] = [
     value: String(caseStudies.length),
     label: 'in-depth case studies, each with its evaluation',
     context:
-      'Rootline, EvalForge, Fast When Certain and GOES-16 forecasting (public code), plus two research projects: explainable detection (public code) and surgical video analysis (manuscript in preparation; résumé).',
+      'Rootline, EvalForge, Fast When Certain and GOES-16 forecasting (public code), plus three research projects: explainable detection and grid fault vs. attack diagnosis (public code), and surgical video analysis (manuscript in preparation; résumé).',
     sources: [
       repoRoot('rootline'),
       repoRoot('evalforge'),
       repoRoot('fast-when-certain'),
       repoRoot('yolov5-satellite-image-detector'),
       repoRoot('spatiotemporal-cloud-forecasting'),
+      repoRoot('grid-fault-attack-diagnosis'),
       RESUME,
     ],
   },
@@ -87,7 +88,7 @@ export const sectionCopy = {
   },
   research: {
     eyebrow: 'What I investigate',
-    tagline: 'Computer vision research, measured honestly.',
+    tagline: 'Applied ML research, measured honestly.',
   },
   projects: {
     eyebrow: 'Smaller builds',

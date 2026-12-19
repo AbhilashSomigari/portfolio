@@ -152,7 +152,15 @@ test.describe('case study', () => {
     await page.goto('/work')
     await expect(page.getByRole('heading', { name: /^Systems/ })).toBeVisible()
     await expect(page.getByRole('heading', { name: /^Research/ })).toBeVisible()
-    for (const slug of ['rootline', 'evalforge', 'fast-when-certain', 'goes-cloud-forecasting', 'explainable-detection', 'surgical-video-analysis']) {
+    for (const slug of [
+      'rootline',
+      'evalforge',
+      'fast-when-certain',
+      'goes-cloud-forecasting',
+      'explainable-detection',
+      'surgical-video-analysis',
+      'grid-fault-attack-diagnosis',
+    ]) {
       await expect(page.locator(`main a[href="/work/${slug}"]`).first()).toBeVisible()
     }
     await expect(page.getByRole('heading', { name: /Smaller projects/ })).toBeVisible()
@@ -204,7 +212,7 @@ test.describe('home', () => {
     await expect(status).toHaveText('● running', { timeout: 10_000 })
   })
 
-  test('research shows the surgical case study and the B.Tech paper', async ({ page }) => {
+  test('research shows the research case studies and the B.Tech paper', async ({ page }) => {
     await page.goto('/')
     const research = page.locator('#research')
     await expect(research.getByRole('link', { name: /Read the case study\s*:\s*Surgical Video Analysis/ })).toHaveAttribute(
@@ -212,6 +220,11 @@ test.describe('home', () => {
       '/work/surgical-video-analysis',
     )
     await expect(research.getByText('Manuscript in preparation', { exact: true })).toBeVisible()
+    await expect(research.getByRole('link', { name: /Read the case study\s*:\s*Grid Fault vs\. Attack Diagnosis/ })).toHaveAttribute(
+      'href',
+      '/work/grid-fault-attack-diagnosis',
+    )
+    await expect(research.getByText('Unpublished research', { exact: true })).toBeVisible()
     await expect(research.getByRole('link', { name: /Read the paper/ })).toHaveAttribute(
       'href',
       'https://historymedjournal.com/index.php/medicine/article/view/750',
@@ -222,7 +235,10 @@ test.describe('home', () => {
   test('contact lists email and phone', async ({ page }) => {
     await page.goto('/')
     const contact = page.locator('#contact')
-    await expect(contact.getByRole('link', { name: 'abhilashreddysomigari@gmail.com' })).toHaveAttribute('href', 'mailto:abhilashreddysomigari@gmail.com')
+    await expect(contact.getByRole('link', { name: 'abhilashreddysomigari@gmail.com' })).toHaveAttribute(
+      'href',
+      'mailto:abhilashreddysomigari@gmail.com',
+    )
     await expect(contact.getByRole('link', { name: '+1 (681) 209-1760' })).toHaveAttribute('href', 'tel:+16812091760')
   })
 
@@ -249,7 +265,10 @@ test.describe('reduced motion', () => {
     await expect(page.locator('#work').getByText('exit 0 · merge allowed')).toBeVisible()
     await expect(page.getByText(/benchmark\s+93\.3% top-1 vs 30\.0% alert-only/)).toBeVisible()
     await expect(page.getByText('● resolved')).toBeVisible()
-    const opacity = await page.locator('#experience article').last().evaluate((el) => getComputedStyle(el).opacity)
+    const opacity = await page
+      .locator('#experience article')
+      .last()
+      .evaluate((el) => getComputedStyle(el).opacity)
     expect(Number(opacity)).toBe(1)
   })
 })

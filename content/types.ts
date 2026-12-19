@@ -129,8 +129,11 @@ export interface CaseStudy {
   slug: string
   /** Public repository. Only a study whose write-up is a manuscript may have none. */
   repo?: string
-  /** Set when the work is written up in a manuscript that isn't published yet. */
-  status?: 'manuscript'
+  /**
+   * Set for research whose write-up isn't published: `manuscript` (in preparation,
+   * no public copy) or `unpublished` (finished but not published; the code is public).
+   */
+  status?: 'manuscript' | 'unpublished'
   title: string
   /** Short category line, e.g. "Agentic AI · Incident response". */
   kicker: string
