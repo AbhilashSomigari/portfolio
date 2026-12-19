@@ -2,8 +2,8 @@
 // whether a message is about Abhilash at all; off-topic messages get a polite
 // redirect for free, which also stops the endpoint being used as a general LLM.
 
-export const MAX_MESSAGE_CHARS = 500
-export const MAX_HISTORY_TURNS = 6
+const MAX_MESSAGE_CHARS = 500
+const MAX_HISTORY_TURNS = 6
 const MAX_HISTORY_CHARS = 700
 
 export interface Turn {
@@ -78,8 +78,8 @@ export function classify(text: string): Intent {
 const ABOUT_HIM = /\b(abhilash|somigari|reddy|he|him|his|he's|this (guy|person|candidate|developer|engineer))\b/i
 
 /** A question that doesn't mention him must match the site at least this well. */
-export const MIN_SCORE = 0.5
-export const MIN_COVERAGE = 0.5
+const MIN_SCORE = 0.5
+const MIN_COVERAGE = 0.5
 
 /**
  * Off-topic = doesn't mention Abhilash, doesn't continue the conversation, and

@@ -1,7 +1,6 @@
 export const links = {
   name: 'Abhilash Reddy Somigari',
   shortName: 'Abhilash Somigari',
-  initials: 'AS',
   github: 'https://github.com/AbhilashSomigari',
   githubHandle: 'AbhilashSomigari',
   linkedin: 'https://www.linkedin.com/in/abhilashreddysomigari',

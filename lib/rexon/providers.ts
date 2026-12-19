@@ -30,7 +30,7 @@ interface ProviderSpec {
 // Model ids checked against the providers' model lists, and each answered a
 // test request, on 2026-12-18 (OpenRouter's free pool varies; GLM and Gemma
 // 26B were rate-limited upstream that day).
-export const PROVIDERS: Record<string, ProviderSpec> = {
+const PROVIDERS: Record<string, ProviderSpec> = {
   groq: {
     baseUrl: 'https://api.groq.com/openai/v1',
     keyVar: 'GROQ_API_KEY',
@@ -80,7 +80,7 @@ export const PROVIDERS: Record<string, ProviderSpec> = {
  * run only when listed in REXON_PROVIDERS (Mistral's free plan must be activated
  * in its console first, or every call returns 402).
  */
-export const DEFAULT_ORDER = ['groq', 'openrouter']
+const DEFAULT_ORDER = ['groq', 'openrouter']
 
 const list = (value: string | undefined) =>
   (value ?? '')
@@ -241,7 +241,7 @@ export async function* streamCompletion(
 }
 
 /** Content deltas from an OpenAI-style SSE body. Reasoning fields are ignored. */
-export async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
+async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
   const reader = body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''

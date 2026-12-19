@@ -34,7 +34,7 @@ export function isContactQuestion(text: string): boolean {
 }
 
 /** First sentences of a chunk, up to roughly `max` characters, cut at a sentence end. */
-export function excerpt(text: string, max = 420): string {
+function excerpt(text: string, max = 420): string {
   if (text.length <= max) return text
   const cut = text.slice(0, max)
   const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('.) '))
@@ -53,7 +53,7 @@ function sentences(text: string): string[] {
  * The chunk's lead (or first sentence), plus the sentences that share the most
  * words with the question, in their original order, up to about `max` characters.
  */
-export function quoteFor(chunk: Chunk, terms: Set<string>, max = 420): string {
+function quoteFor(chunk: Chunk, terms: Set<string>, max = 420): string {
   const all = sentences(chunk.text)
   const opening = chunk.lead ?? all[0] ?? ''
   const scored = all

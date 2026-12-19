@@ -35,7 +35,7 @@ export function createIndex(otherRepos: RepoSummary[] = []): Index {
 }
 
 /** Up to three distinct pages, from hits close to the best one. */
-export function sourcesFrom(hits: Hit[]): Source[] {
+function sourcesFrom(hits: Hit[]): Source[] {
   const top = hits[0]?.score ?? 0
   const seen = new Set<string>()
   const out: Source[] = []

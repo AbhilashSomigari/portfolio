@@ -92,7 +92,7 @@ export function parseMarkdown(source: string): Block[] {
 
 const BARE_URL = /https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"]/g
 
-export function parseInline(text: string): Inline[] {
+function parseInline(text: string): Inline[] {
   const out: Inline[] = []
   let buffer = ''
   const flush = () => {

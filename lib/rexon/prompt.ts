@@ -17,7 +17,7 @@ Rules, in priority order:
 
 Style: warm, direct and concise. Usually 2 to 5 sentences (under 120 words), or a short list of up to 5 bullets when listing things; go longer only if the visitor asks for detail. Use Markdown sparingly: **bold** for key numbers or names, bullet lists, and links written as [descriptive text](url), e.g. [Rootline case study](/work/rootline) or [contact section](/#contact), using only the page paths and URLs that appear in CONTEXT. Never write a bare path or a path in square brackets. Write numbers exactly as CONTEXT does (93.3%, not 93.3 %). Never mention CONTEXT blocks or cite them by number. No headings, tables or code blocks. End with a link to the most relevant page when it helps.`
 
-export function contextBlock(chunks: Chunk[]): string {
+function contextBlock(chunks: Chunk[]): string {
   return chunks
     .map(
       (chunk, i) =>
