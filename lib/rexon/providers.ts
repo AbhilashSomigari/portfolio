@@ -27,7 +27,9 @@ interface ProviderSpec {
   headers?: (siteUrl: string) => Record<string, string>
 }
 
-// Model ids checked against the providers' model lists on 2026-12-18.
+// Model ids checked against the providers' model lists, and each answered a
+// test request, on 2026-12-18 (OpenRouter's free pool varies; GLM and Gemma
+// 26B were rate-limited upstream that day).
 export const PROVIDERS: Record<string, ProviderSpec> = {
   groq: {
     baseUrl: 'https://api.groq.com/openai/v1',
@@ -41,11 +43,19 @@ export const PROVIDERS: Record<string, ProviderSpec> = {
     baseUrl: 'https://openrouter.ai/api/v1',
     keyVar: 'OPENROUTER_API_KEY',
     modelsVar: 'OPENROUTER_MODELS',
-    defaultModels: ['google/gemma-4-31b-it:free', 'z-ai/glm-5.3:free'],
+    defaultModels: ['nvidia/nemotron-3-ultra-550b-a55b:free', 'nvidia/nemotron-3.5-super-vl:free', 'google/gemma-4-31b-it:free'],
     // Only zero-price variants: a paid model can never be called by mistake.
     check: (model) => (model.endsWith(':free') ? undefined : `OpenRouter model "${model}" is not a :free variant`),
     extra: () => ({ reasoning: { exclude: true } }),
     headers: (siteUrl) => ({ 'HTTP-Referer': siteUrl, 'X-Title': 'RexoN' }),
+  },
+  // Free "Experiment" plan (phone-verified, no card): generous limits, but
+  // requests may be used for training (only public site text is ever sent).
+  mistral: {
+    baseUrl: 'https://api.mistral.ai/v1',
+    keyVar: 'MISTRAL_API_KEY',
+    modelsVar: 'MISTRAL_MODELS',
+    defaultModels: ['mistral-medium-latest', 'mistral-small-latest'],
   },
   // Supported but off by default: the free tier uses prompts to improve Google
   // products and its terms restrict serving users in the EEA, UK and Switzerland.
@@ -65,6 +75,9 @@ export const PROVIDERS: Record<string, ProviderSpec> = {
   },
 }
 
+/** Groq is fastest; Mistral has the most headroom; OpenRouter's free pool is smallest. */
+export const DEFAULT_ORDER = ['groq', 'mistral', 'openrouter']
+
 const list = (value: string | undefined) =>
   (value ?? '')
     .split(',')
@@ -78,7 +91,7 @@ export function loadTargets(
 ): { targets: Target[]; problems: string[] } {
   const targets: Target[] = []
   const problems: string[] = []
-  const order = env.REXON_PROVIDERS ? list(env.REXON_PROVIDERS) : ['groq', 'openrouter']
+  const order = env.REXON_PROVIDERS ? list(env.REXON_PROVIDERS) : DEFAULT_ORDER
   for (const name of order) {
     const spec = PROVIDERS[name.toLowerCase()]
     if (!spec) {
@@ -189,8 +202,8 @@ export async function* streamCompletion(
       })
       if (!response.ok || !response.body) {
         if (response.status === 429) cooldowns.set(keyOf(target), now() + 60_000)
-        // A bad key or a missing model won't fix itself within the hour.
-        if (response.status === 401 || response.status === 403 || response.status === 404) {
+        // A bad key, a missing model or an inactive plan (402) won't fix itself within the hour.
+        if ([401, 402, 403, 404].includes(response.status)) {
           cooldowns.set(keyOf(target), now() + 3_600_000)
         }
         attempts.push(`${keyOf(target)}: HTTP ${response.status}`)

@@ -16,7 +16,10 @@ export type Block =
   | { type: 'ol'; items: Inline[][]; start: number }
 
 const ALLOWED_LINKS = [
-  /^\/(?!\/)[\w\-./#?=&%]*$/,
+  // Pages that exist: home sections, the work index and case studies, the résumé.
+  /^\/(#[\w-]+)?$/,
+  /^\/work(\/[a-z0-9-]+)?\/?(#[\w-]+)?$/,
+  /^\/resume(\.pdf)?$/,
   /^#[\w-]+$/,
   /^https:\/\/github\.com\/AbhilashSomigari(\/[\w\-./#?=&%]*)?$/i,
   /^https:\/\/(www\.)?linkedin\.com\/(in\/abhilashreddysomigari|posts\/abhilashreddysomigari_)[\w\-./%]*$/i,
@@ -37,6 +40,8 @@ export function isAllowedLink(href: string): boolean {
 export function isExternal(href: string): boolean {
   return /^https?:/i.test(href)
 }
+
+const READ_MORE: Inline[] = [{ type: 'text', text: 'Read more' }]
 
 const LIST_ITEM = /^\s{0,3}([-*•]|\d{1,2}[.)])\s+(.*)$/
 
@@ -136,10 +141,19 @@ export function parseInline(text: string): Inline[] {
       const link = /^\[([^\]]{1,200})\]\(([^)\s]{1,500})\)/.exec(rest)
       if (link) {
         flush()
-        const children = parseInline(link[1])
+        // A link whose text is just its own path reads better as "Read more".
+        const children = link[1] === link[2] && link[2].startsWith('/') ? READ_MORE : parseInline(link[1])
         if (isAllowedLink(link[2])) out.push({ type: 'link', href: link[2], children })
         else out.push(...children)
         i += link[0].length
+        continue
+      }
+      // Models sometimes write a page as "[/work/rootline]" with no (url).
+      const bare = /^\[(\/[^\]\s]{0,200})\](?!\()/.exec(rest)
+      if (bare && isAllowedLink(bare[1])) {
+        flush()
+        out.push({ type: 'link', href: bare[1], children: READ_MORE })
+        i += bare[0].length
         continue
       }
     }

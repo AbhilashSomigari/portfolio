@@ -30,6 +30,7 @@ export default defineConfig({
     env: {
       GROQ_API_KEY: '',
       OPENROUTER_API_KEY: '',
+      MISTRAL_API_KEY: '',
       REXON_RATE_PER_MINUTE: '1000',
       REXON_RATE_PER_DAY: '100000',
     },

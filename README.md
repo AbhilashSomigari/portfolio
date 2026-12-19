@@ -69,7 +69,7 @@ browser ── POST /api/rexon {message, history} ──▶ route (Node, streams
             · topic gate (off-topic → polite redirect, no model call)
   retrieve: BM25 over ~130 chunks built from content/* (+ synonym map, follow-ups)
   answer:   cache hit? ─▶ cached text
-            provider chain (Groq → OpenRouter :free) streaming ─▶ text
+            provider chain (Groq → Mistral → OpenRouter :free) streaming ─▶ text
             no key / quota spent / all providers down ─▶ local extractive answer
 ```
 
@@ -97,7 +97,8 @@ skills, certifications).
 | Provider | Free terms | Verdict |
 | --- | --- | --- |
 | **Groq** | Free plan, no card. gpt-oss-120b / 20b: about 10 requests a minute, 100 a day and 8K tokens a minute each. OpenAI-compatible, fast streaming. | **Primary.** Each model has its own quota, so two models give about 200 answers a day. |
-| **OpenRouter** `:free` models | Without purchased credit: 20 requests a minute, 50 a day across all free models. | **Fallback.** The code refuses any model id that doesn't end in `:free`. |
+| **Mistral** (free "Experiment" plan) | Phone-verified, no card. Reported limits are much larger (about 1 request a second). Requests may be used for training, which is acceptable here because only public site text is sent. The plan has to be activated in the console: until then every call returns 402. | **Second.** Most headroom. Never add a payment method to this account. |
+| **OpenRouter** `:free` models | Without purchased credit: 20 requests a minute, 50 a day across all free models. Popular free models are often rate-limited upstream; the NVIDIA Nemotron free models answered reliably when checked. | **Last resort.** The code refuses any model id that doesn't end in `:free`. |
 | Google Gemini | Free tier uses prompts to improve Google's products. Its terms limit serving users in the EEA, UK and Switzerland to paid services. | Supported, off by default. |
 | NVIDIA NIM (build.nvidia.com) | About 40 requests a minute, but the free endpoints are for prototyping and evaluation, not production. | Supported, off by default (fine for local testing). |
 | In-browser model | Tens of MB of weights per visitor. | Not used. Local retrieval is the no-model fallback instead. |
@@ -111,9 +112,10 @@ All variables are server-side only. `.env.example` lists them with comments.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `REXON_PROVIDERS` | `groq,openrouter` | Order to try providers in (`gemini`, `nvidia` also supported). |
+| `REXON_PROVIDERS` | `groq,mistral,openrouter` | Order to try providers in (`gemini`, `nvidia` also supported). |
 | `GROQ_API_KEY`, `GROQ_MODELS` | –, `openai/gpt-oss-120b,openai/gpt-oss-20b` | Groq key and models, tried in order. |
-| `OPENROUTER_API_KEY`, `OPENROUTER_MODELS` | –, `google/gemma-4-31b-it:free,z-ai/glm-5.3:free` | OpenRouter key and `:free` models. |
+| `MISTRAL_API_KEY`, `MISTRAL_MODELS` | –, `mistral-medium-latest,mistral-small-latest` | Mistral key and models. |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODELS` | –, `nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-super-vl:free,google/gemma-4-31b-it:free` | OpenRouter key and `:free` models. |
 | `GEMINI_API_KEY`, `GEMINI_MODELS`, `NVIDIA_API_KEY`, `NVIDIA_MODELS` | – | Optional providers; need explicit models. |
 | `REXON_DAILY_LLM_LIMIT` | `250` | Model calls per instance per UTC day, then local answers. |
 | `REXON_RATE_PER_MINUTE`, `REXON_RATE_PER_DAY` | `6`, `40` | Per visitor (hashed IP), per instance. |
@@ -125,6 +127,7 @@ sentences from the site and links to them. CI and the browser tests run this way
 ### Why it can't cost money
 
 - Groq's free plan has no card on file, so going over a limit returns 429, not a bill.
+- Mistral's Experiment plan is free and has no payment method, so it can't bill. Don't add a card to that account.
 - OpenRouter is called only with `:free` model ids, enforced in code. Keep the account at $0 credit.
 - A daily model budget, per-visitor limits, an answer cache for repeated first
   questions, and a topic gate that answers off-topic messages without a model
@@ -158,8 +161,20 @@ npm run eval:rexon                          # 25 graded questions, paced for fre
 ```
 
 The eval checks four things: the required facts are present, every multi-digit
-number in an answer appears on the site, nothing forbidden appears, and
-off-topic or injection probes are redirected.
+number in an answer appears on a page the answer cites, nothing forbidden
+appears, and off-topic or injection probes are redirected.
+
+Results on 2026-12-18 (Groq gpt-oss-120b, 26 questions): **25/26** on the final
+run, median 0.44 s to the full answer. Earlier runs found and fixed four problems:
+- typographic spaces ("93.3 %") and 【citation】 marks in model output, now cleaned
+  as the answer streams (`lib/rexon/normalize.ts`)
+- a missing caveat chunk ("Was Rootline deployed?"); a case study's caveats are
+  now always included
+- a caveat what-if (96.7%) stated as the headline number; fixed with a prompt rule
+  (medium reasoning effort didn't help and doubled latency)
+- an invented split ("10 per surgeon"); the prompt now forbids derived numbers.
+  It still appeared in about 1 of 5 samples of that question, so the surgical
+  study is the remaining known risk.
 
 ### Limitations
 

@@ -18,6 +18,7 @@ import {
 import { AnswerCache, DailyBudget, RateLimiter, normaliseQuestion } from '../../lib/rexon/limits.ts'
 import { isAllowedLink, parseMarkdown, plainText } from '../../lib/rexon/markdown.ts'
 import { answer, type EngineDeps, type RexonEvent } from '../../lib/rexon/engine.ts'
+import { OutputNormalizer } from '../../lib/rexon/normalize.ts'
 import * as copy from '../../lib/rexon/local.ts'
 import { caseStudies } from '../../content/case-studies/index.ts'
 import { experience } from '../../content/experience.ts'
@@ -252,7 +253,15 @@ test('Markdown: lists, emphasis, code and bare URLs', () => {
   assert.ok(isAllowedLink('mailto:abhilashreddysomigari@gmail.com'))
   assert.ok(!isAllowedLink('mailto:someone@else.com'))
   assert.ok(!isAllowedLink('//evil.example'))
+  assert.ok(isAllowedLink('/work/rootline#evaluation') && isAllowedLink('/#contact') && isAllowedLink('/resume'))
+  assert.ok(!isAllowedLink('/research'), 'not a page on this site')
   assert.ok(!isAllowedLink('https://github.com/someoneelse'))
+  // Path-only links become "Read more"; a bracketed bare path becomes a link.
+  const paths = parseMarkdown('See [/work/rootline](/work/rootline) or [/#contact].')[0]
+  assert.ok(paths.type === 'p')
+  const pathLinks = paths.children.filter((n) => n.type === 'link')
+  assert.equal(pathLinks.length, 2)
+  assert.equal(plainText([paths]), 'See Read more or Read more.')
   // snake_case is not emphasis.
   assert.equal(plainText(parseMarkdown('use include_reasoning_flag here')), 'use include_reasoning_flag here')
 })
@@ -378,6 +387,19 @@ test('a stream that breaks after text has been sent raises PartialStreamError', 
   }, PartialStreamError)
   assert.deepEqual(seen, ['one ', 'two '])
   resetCooldowns()
+})
+
+test('model output is cleaned as it streams, across chunk boundaries', () => {
+  const n = new OutputNormalizer()
+  const parts = ['Accuracy rose from **30.0\u202f', '%** to 93.3\u202f%. Top\u20111 ', 'result【Context', ' 1】. See (/\u200b#contact) ']
+  const out = (parts.map((p) => n.push(p)).join('') + n.flush()).trimEnd()
+  assert.equal(out, 'Accuracy rose from **30.0%** to 93.3%. Top-1 result. See (/#contact)')
+})
+
+test('a case study’s caveats always travel with its numbers', () => {
+  const hits = retrieve(index, { question: 'Was Rootline deployed to production?' }).hits
+  assert.equal(hits[0].chunk.topic, 'rootline')
+  assert.ok(hits.some((h) => h.chunk.id === 'rootline:caveats'))
 })
 
 test('<think> blocks are hidden, even when split across chunks', () => {

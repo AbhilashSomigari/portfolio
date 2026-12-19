@@ -273,7 +273,7 @@ export interface Retrieval {
  * its accuracy?") borrows the previous question's terms at half weight and
  * boosts the topic the last answer was about.
  */
-export function retrieve(index: Index, input: RetrieveInput, limit = 6): Retrieval {
+export function retrieve(index: Index, input: RetrieveInput, limit = 7): Retrieval {
   const own = expandQuery(input.question)
   const ownHits = search(index, own)
   const ownScore = ownHits[0]?.score ?? 0
@@ -292,19 +292,32 @@ export function retrieve(index: Index, input: RetrieveInput, limit = 6): Retriev
     }
     hits = search(index, blended, input.previousTopic)
   }
-  return { hits: diversify(hits, limit), ownScore, coverage, followUp }
+  return { hits: withCaveats(index, diversify(hits, limit)), ownScore, coverage, followUp }
 }
 
-/** At most three chunks from one topic, so a broad question sees more than one project. */
+/** At most four chunks from one topic, so a broad question sees more than one project. */
 function diversify(hits: Hit[], limit: number): Hit[] {
   const perTopic = new Map<string, number>()
   const out: Hit[] = []
   for (const hit of hits) {
     const count = perTopic.get(hit.chunk.topic) ?? 0
-    if (count >= 3) continue
+    if (count >= 4) continue
     perTopic.set(hit.chunk.topic, count + 1)
     out.push(hit)
     if (out.length >= limit) break
   }
   return out
+}
+
+/**
+ * Numbers travel with their caveats: when the best match is part of a case
+ * study, that study's caveats chunk is always in the context.
+ */
+function withCaveats(index: Index, hits: Hit[]): Hit[] {
+  const topic = hits[0]?.chunk.topic
+  if (!topic) return hits
+  const id = `${topic}:caveats`
+  if (hits.some((hit) => hit.chunk.id === id)) return hits
+  const caveats = index.docs.find((doc) => doc.chunk.id === id)
+  return caveats ? [...hits, { chunk: caveats.chunk, score: 0 }] : hits
 }

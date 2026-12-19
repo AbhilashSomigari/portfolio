@@ -6,6 +6,7 @@ import { classify, isOffTopic, looksLikeInjection, type Turn } from './guard.ts'
 import { buildMessages } from './prompt.ts'
 import { NoProviderError, PartialStreamError, streamCompletion, type StreamOptions, type Target } from './providers.ts'
 import { AnswerCache, DailyBudget, normaliseQuestion } from './limits.ts'
+import { OutputNormalizer } from './normalize.ts'
 import * as copy from './local.ts'
 
 export interface Source {
@@ -123,6 +124,7 @@ export async function* answer(
   const started = Date.now()
   let text = ''
   let provider = ''
+  const normalizer = new OutputNormalizer()
   try {
     const messages = buildMessages(message, history, result.hits.map((hit) => hit.chunk))
     for await (const event of streamCompletion(deps.targets, messages, { ...deps.streamOptions, signal })) {
@@ -131,10 +133,16 @@ export async function* answer(
         yield { type: 'meta', mode: 'llm', sources }
         continue
       }
-      const delta = text ? event.text : event.text.trimStart()
+      const cleaned = normalizer.push(event.text)
+      const delta = text ? cleaned : cleaned.trimStart()
       if (!delta) continue
       text += delta
       yield { type: 'delta', text: delta }
+    }
+    const tail = normalizer.flush().trimEnd()
+    if (tail) {
+      text += tail
+      yield { type: 'delta', text: tail }
     }
     log({ outcome: 'llm', provider, ms: Date.now() - started, chars: text.length })
     if (cacheKey && text.trim()) deps.cache.set(cacheKey, { text, sources })
@@ -149,7 +157,7 @@ export async function* answer(
       log({ outcome: 'partial', provider })
       yield {
         type: 'delta',
-        text: `\n\n*The answer was cut off. Here's what the site says instead:*\n\n${local().text.replace(/^Here's what the site says:\n\n/, '')}`,
+        text: `${normalizer.flush()}\n\n*The answer was cut off. Here's what the site says instead:*\n\n${local().text.replace(/^Here's what the site says:\n\n/, '')}`,
       }
       yield { type: 'done' }
       return
